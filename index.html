@@ -5,88 +5,152 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>rudensama</title>
   <meta name="description" content="Sod-Erdene Byambatogtokh (rudensama) — game developer working in Unreal Engine, Unity and Godot." />
-  <meta name="theme-color" content="#161a21" />
+  <meta name="theme-color" content="#111214" />
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700&amp;family=Funnel+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
+<div class="wrap">
 
-<header class="site-header">
-  <nav class="nav">
-    <a href="index.html" class="brand">rudensama</a>
-    <button class="nav-toggle" aria-label="Toggle menu">menu</button>
-    <ul class="nav-links">
-      <li><a href="index.html">home</a></li>
-      <li><a href="about.html">about</a></li>
-      <li><a href="work.html">work</a></li>
-      <li><a href="contact.html">contact</a></li>
-    </ul>
-  </nav>
-</header>
+  <header>
+    <a class="brand" href="index.html">rudensama</a>
+    <nav aria-label="Main">
+      <a href="work.html">work</a>
+      <a href="about.html">about</a>
+      <a href="contact.html">contact</a>
+    </nav>
+  </header>
 
-<main>
-  <div class="container">
-    <div class="intro-block">
-      <h1>rudensama</h1>
-      <p>Game developer from Mongolia. 4.5 years making games professionally in Unreal Engine and Unity, plus my own games in Godot. Open to remote work.</p>
+  <main>
+    <div class="panel top">
+      <h1>
+        <span class="sr">I’m rudensama, a game developer from Mongolia.</span>
+        <span aria-hidden="true">I’m <span class="name"><span style="--r:-9deg">r</span><span style="--r:7deg">u</span><span style="--r:-6deg">d</span><span style="--r:10deg">e</span><span style="--r:-8deg">n</span><span style="--r:6deg">s</span><span style="--r:-10deg">a</span><span style="--r:8deg">m</span><span style="--r:-7deg">a</span></span>, a game developer from Mongolia.</span>
+      </h1>
+      <p class="lead">4.5 years making games professionally in Unreal Engine and Unity, plus my own games in Godot. Open to remote work.</p>
+      <p class="clock" hidden><time></time> in Ulaanbaatar</p>
     </div>
 
-    <div class="main-grid">
-      <div class="grid-col">
-        <section>
-          <div class="section-title">now</div>
-          <ul class="now-list">
-            <li>
-              <img src="assets/img/mmf_header.jpg" alt="" width="28" height="28" />
-              <span><strong>Make me Float</strong> demo is out on <a href="https://store.steampowered.com/app/2165530/Make_me_Float/" target="_blank" rel="noopener">Steam</a>. I built its gameplay, UI and online co-op in Unreal Engine.</span>
-            </li>
-            <li>
-              <img src="assets/img/tas-app-icon.svg" alt="" width="28" height="28" />
-              <span><strong>TAS POS</strong>, my point-of-sale system for Mongolian retail, is live: Windows app, web office and website. The mobile app is in progress. <a href="https://tas.mn" target="_blank" rel="noopener">Visit site</a></span>
-            </li>
-            <li>
-              <img src="assets/img/mr-nomadic-logo.svg" alt="" width="28" height="28" />
-              <span>Building <strong>Mr. Nomadic</strong>, a travel website for Korean travelers visiting Mongolia. <a href="https://rudensama.github.io/mrnomadic/" target="_blank" rel="noopener">Visit site</a></span>
-            </li>
-            <li>
-              <img src="assets/img/hexapress-icon.webp" alt="" width="28" height="28" />
-              <span>Latest release: <strong>HexaPress</strong>, a hexagonal block puzzle game on <a href="https://play.google.com/store/apps/details?id=rudensama.game.hexapress" target="_blank" rel="noopener">Google Play</a>.</span>
-            </li>
-          </ul>
-          <a class="btn" href="work.html">See all work</a>
-        </section>
-      </div>
-
-      <div class="grid-col">
-        <section>
-          <div class="section-title">elsewhere</div>
-          <div class="social-links">
-            <a href="https://github.com/Rudensama" class="btn" target="_blank" rel="noopener">GitHub</a>
-            <a href="https://x.com/Rudensama" class="btn" target="_blank" rel="noopener">X / Twitter</a>
-            <a href="https://www.youtube.com/@Rudensama" class="btn" target="_blank" rel="noopener">YouTube</a>
-            <a href="https://www.linkedin.com/in/sod-erdene-byambatogtokh-0b4773265/" class="btn" target="_blank" rel="noopener">LinkedIn</a>
+    <section class="wide">
+      <h2>work</h2>
+      <div class="rows">
+        <details name="work" class="mmf">
+          <summary>
+            <span class="ico mmf" aria-hidden="true"><img src="assets/img/make-me-float-icon.webp" alt="" width="44" height="44"></span>
+            <span class="nm">Make me Float</span>
+            <span class="sub">Co‑op balloon game</span>
+            <span class="st">demo out</span>
+          </summary>
+          <div class="open">
+            <img src="assets/img/make-me-float.webp" alt="Make me Float cover art" width="1380" height="645">
+            <p>A two-player co-op balloon platformer by Noodel Games. I built all gameplay, UI and online networking in Unreal Engine.</p>
+            <a class="btn" href="https://store.steampowered.com/app/2165530/Make_me_Float/" target="_blank" rel="noopener">Play the demo on Steam</a>
           </div>
-        </section>
-        <section>
-          <div class="section-title">contact</div>
-          <p>For work, support, or anything else: <a data-email href="contact.html">email</a>.</p>
-        </section>
+        </details>
+        <details name="work" class="tas">
+          <summary>
+            <span class="ico tas" aria-hidden="true"><img src="assets/img/tas-app-icon.svg" alt="" width="44" height="44"></span>
+            <span class="nm">TAS POS</span>
+            <span class="sub">Point-of-sale for Mongolian retail</span>
+            <span class="st">live</span>
+          </summary>
+          <div class="open">
+            <img src="assets/img/tas-pos-screen.webp" alt="TAS POS sell screen" width="1600" height="900">
+            <p>The Windows app, web office and website are live. The mobile app is in progress.</p>
+            <a class="btn" href="https://tas.mn" target="_blank" rel="noopener">Visit tas.mn</a>
+          </div>
+        </details>
+        <details name="work" class="hex">
+          <summary>
+            <span class="ico hex" aria-hidden="true"><img src="assets/img/hexapress-icon.webp" alt="" width="44" height="44"></span>
+            <span class="nm">HexaPress</span>
+            <span class="sub">Hexagonal block puzzle</span>
+            <span class="st">released</span>
+          </summary>
+          <div class="open">
+            <img src="assets/img/hexapress-icon.webp" alt="HexaPress icon" width="192" height="192">
+            <p>Clean interface, satisfying combos, and offline play. Built solo in Godot.</p>
+            <a class="btn" href="https://play.google.com/store/apps/details?id=rudensama.game.hexapress" target="_blank" rel="noopener">Get it on Google Play</a>
+          </div>
+        </details>
+        <details name="work" class="clk">
+          <summary>
+            <span class="ico clk" aria-hidden="true"><img src="assets/img/clock-repair-shop-icon.webp" alt="" width="44" height="44"></span>
+            <span class="nm">Clock Repair Shop</span>
+            <span class="sub">Cozy watch repair game</span>
+            <span class="st">in progress</span>
+          </summary>
+          <div class="open">
+            <img src="assets/img/clock-repair-shop.webp" alt="The tool rack in Clock Repair Shop, with small watchmaking tools in trays" width="1200" height="750">
+            <p>A cozy 3D game set in a small repair shop. Open up an old pocket watch, clean and oil its parts, and get it ticking again. Built in Godot.</p>
+          </div>
+        </details>
+        <details name="work" class="nom">
+          <summary>
+            <span class="ico nom" aria-hidden="true"><img src="assets/img/mr-nomadic-logo.svg" alt="" width="44" height="44"></span>
+            <span class="nm">Mr. Nomadic</span>
+            <span class="sub">Travel website for Korean travelers</span>
+            <span class="st">in progress</span>
+          </summary>
+          <div class="open">
+            <img src="assets/img/mr-nomadic-site.webp" alt="Mr. Nomadic website" width="1440" height="655">
+            <p>A travel website for Korean travelers visiting Mongolia. Brand identity, design, and frontend development.</p>
+            <a class="btn" href="https://rudensama.github.io/mrnomadic/" target="_blank" rel="noopener">Visit the site</a>
+          </div>
+        </details>
       </div>
-    </div>
-  </div>
-</main>
+      <p class="links"><a href="work.html">See all work</a></p>
+    </section>
 
-<footer class="site-footer">
-  <div class="container footer-row">
-    <div>© <span data-year>2026</span> rudensama</div>
-    <ul class="footer-links">
-      <li><a href="privacy.html">privacy</a></li>
-      <li><a href="terms.html">terms</a></li>
-      <li><a href="copyright.html">copyright</a></li>
-    </ul>
-  </div>
-</footer>
+    <section>
+      <h2>jobs</h2>
+      <ul class="facts">
+        <li>
+          <span>2026 – now</span>
+          <div>
+            <h3>Developer, Black Candy</h3>
+            <p>Unity mobile games for iOS and Android.</p>
+          </div>
+        </li>
+        <li>
+          <span>2022 – 2026</span>
+          <div>
+            <h3>Lead Developer, Noodel Games</h3>
+            <p>Make me Float, in Unreal Engine.</p>
+          </div>
+        </li>
+      </ul>
+    </section>
 
+    <section>
+      <h2>contact</h2>
+      <p class="mail">
+        <a data-email href="contact.html">email</a>
+        <button type="button" data-copy hidden>Copy</button>
+      </p>
+      <p class="links">
+        <a href="https://github.com/Rudensama" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://x.com/Rudensama" target="_blank" rel="noopener">X / Twitter</a>
+        <a href="https://www.youtube.com/@Rudensama" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.linkedin.com/in/sod-erdene-byambatogtokh-0b4773265/" target="_blank" rel="noopener">LinkedIn</a>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <span>© <span data-year>2026</span> rudensama</span>
+    <nav aria-label="Legal">
+      <a href="privacy.html">privacy</a>
+      <a href="terms.html">terms</a>
+      <a href="copyright.html">copyright</a>
+    </nav>
+  </footer>
+
+</div>
+<div class="peek" aria-hidden="true"><img alt=""></div>
 <script src="assets/js/main.js"></script>
 </body>
 </html>
