@@ -5,100 +5,81 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>about — rudensama</title>
   <meta name="description" content="About Sod-Erdene Byambatogtokh (rudensama), game developer." />
-  <meta name="theme-color" content="#161a21" />
+  <meta name="theme-color" content="#111214" />
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700&amp;family=Funnel+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
+<div class="wrap">
 
-<header class="site-header">
-  <nav class="nav">
-    <a href="index.html" class="brand">rudensama</a>
-    <button class="nav-toggle" aria-label="Toggle menu">menu</button>
-    <ul class="nav-links">
-      <li><a href="index.html">home</a></li>
-      <li><a href="about.html">about</a></li>
-      <li><a href="work.html">work</a></li>
-      <li><a href="contact.html">contact</a></li>
-    </ul>
-  </nav>
-</header>
+  <header>
+    <a class="brand" href="index.html">rudensama</a>
+    <nav aria-label="Main">
+      <a href="work.html">work</a>
+      <a href="about.html" aria-current="page">about</a>
+      <a href="contact.html">contact</a>
+    </nav>
+  </header>
 
-<main>
-  <div class="container fade-in">
-    <div class="intro-block">
-      <h1 style="display:none;">about</h1> <!-- Hidden for SEO heading structure compliance, but visible heading is below -->
-    </div>
-    
-    <div class="main-grid">
-      <!-- Left Column: Story -->
-      <div class="grid-col">
-        <section>
-          <div class="section-title">about me</div>
-          <div class="intro-block">
-            <h2 style="font-size: 2.25rem; line-height: 1.15; margin-bottom: 1.25rem; letter-spacing: -0.03em;">rudensama</h2>
-          </div>
-          <p>I'm Sod-Erdene Byambatogtokh, a game developer from Ulaanbaatar, Mongolia.</p>
-          <p>I've made games professionally since 2022: four years at Noodel Games building <em>Make me Float</em> in Unreal Engine, and now Unity mobile games at Black Candy. In my own time I build games in Godot and shipped <em>HexaPress</em> on Google Play.</p>
-          <p>I like gameplay systems, online multiplayer and fast iteration. I work with AI coding agents every day: I own the design, architecture and tuning, and the agent helps me move faster.</p>
-          <p>I'm open to remote work. For work, support or anything else, reach out via the <a href="contact.html">contact page</a>.</p>
-        </section>
-      </div>
-      
-      <!-- Right Column: Profile details -->
-      <div class="grid-col">
-        <section>
-          <div class="section-title">profile</div>
-          <div class="list">
-            <div class="list-item">
-              <div class="list-item-header">
-                <span class="item-title">Developer, Black Candy</span>
-                <span class="item-meta">2026 – now</span>
-              </div>
-              <div class="item-desc">Unity (C#) mobile games for iOS and Android. Building games from prototype to release and managing app store releases.</div>
-            </div>
-
-            <div class="list-item">
-              <div class="list-item-header">
-                <span class="item-title">Lead Developer, Noodel Games</span>
-                <span class="item-meta">2022 – 2026</span>
-              </div>
-              <div class="item-desc"><em>Make me Float</em>, a co-op platformer in Unreal Engine 4 and 5 (C++ and Blueprints). All gameplay, UI, networking and game design, plus the Steam page.</div>
-            </div>
-            
-            <div class="list-item">
-              <div class="list-item-header">
-                <span class="item-title">Engines</span>
-                <span class="item-meta">Tools</span>
-              </div>
-              <div class="item-desc">Unreal Engine (C++, Blueprints), Unity (C#), Godot (GDScript, C#).</div>
-            </div>
-            
-            <div class="list-item">
-              <div class="list-item-header">
-                <span class="item-title">Languages</span>
-                <span class="item-meta">Spoken</span>
-              </div>
-              <div class="item-desc">Mongolian (native), English (professional), Japanese (basic).</div>
-            </div>
-          </div>
-        </section>
+  <main>
+    <div class="panel top">
+      <h1>About me</h1>
+      <div class="story">
+        <p>I'm Sod-Erdene Byambatogtokh, a game developer from Ulaanbaatar, Mongolia.</p>
+        <p>I've made games professionally since 2022: four years at Noodel Games building <em>Make me Float</em> in Unreal Engine, and now Unity mobile games at Black Candy. In my own time I build games in Godot and shipped <em>HexaPress</em> on Google Play.</p>
+        <p>I like gameplay systems, online multiplayer and fast iteration. I work with AI coding agents every day: I own the design, architecture and tuning, and the agent helps me move faster.</p>
+        <p>I'm open to remote work. For work, support or anything else, reach out via the <a href="contact.html">contact page</a>.</p>
       </div>
     </div>
-  </div>
-</main>
 
-<footer class="site-footer">
-  <div class="container footer-row">
-    <div>© <span data-year>2026</span> rudensama</div>
-    <ul class="footer-links">
-      <li><a href="privacy.html">privacy</a></li>
-      <li><a href="terms.html">terms</a></li>
-      <li><a href="copyright.html">copyright</a></li>
-    </ul>
-  </div>
-</footer>
+    <section class="wide">
+      <h2>profile</h2>
+      <ul class="facts">
+        <li>
+          <span>2026 – now</span>
+          <div>
+            <h3>Developer, Black Candy</h3>
+            <p>Unity (C#) mobile games for iOS and Android. Building games from prototype to release and managing app store releases.</p>
+          </div>
+        </li>
+        <li>
+          <span>2022 – 2026</span>
+          <div>
+            <h3>Lead Developer, Noodel Games</h3>
+            <p><em>Make me Float</em>, a co-op platformer in Unreal Engine 4 and 5 (C++ and Blueprints). All gameplay, UI, networking and game design, plus the Steam page.</p>
+          </div>
+        </li>
+        <li>
+          <span>Tools</span>
+          <div>
+            <h3>Engines</h3>
+            <p>Unreal Engine (C++, Blueprints), Unity (C#), Godot (GDScript, C#).</p>
+          </div>
+        </li>
+        <li>
+          <span>Spoken</span>
+          <div>
+            <h3>Languages</h3>
+            <p>Mongolian (native), English (professional), Japanese (basic).</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </main>
 
+  <footer>
+    <span>© <span data-year>2026</span> rudensama</span>
+    <nav aria-label="Legal">
+      <a href="privacy.html">privacy</a>
+      <a href="terms.html">terms</a>
+      <a href="copyright.html">copyright</a>
+    </nav>
+  </footer>
+
+</div>
 <script src="assets/js/main.js"></script>
 </body>
 </html>
