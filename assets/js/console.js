@@ -414,7 +414,7 @@
   const poseOf = (i) => {
     const flip = states.slice(0, i).filter((s) => s === 'cancelled').length % 2 ? -1 : 1;
     return {
-      released: [0, 0.06, -0.2, 0, 0, 0, 0.86],
+      released: [0, 0.06, 0, 0, 0, 0, 0.86],
       progress: [0.1, 0.15, -0.6, 0.06, -0.5, 0, 0.84],
       open: [0, 0.1, 0, 0, -0.16, 0, 1],
       cancelled: [flip * 0.35, -1.48, 0, 0, 0.14 + flip * 0.16, flip * Math.PI / 2, 0.92],
@@ -821,7 +821,8 @@
     if (broken) power *= 1 - broken * (0.35 + (sin(T * 23) * sin(T * 3.1) > 0.55 ? 0.4 : 0));
 
     const firm = (1 - broken) * (1 - M4.stand) * (1 - M4.job); // these do not float
-    const world = mul(move(0, sin(T * 1.1) * 0.05 * firm - kick, 0), mul(rotY(yaw + sin(T * 0.55) * 0.34 * M4.stand + sin(T * 0.4) * 0.12 * (apart + clear)), rotX(turnBy.y + lean.y * 0.2)));
+    const grounded = (1 - broken) * (1 - M4.stand); // what stands on something only turns, it does not tip
+    const world = mul(move(0, sin(T * 1.1) * 0.05 * firm - kick * (1 - M4.stand), 0), mul(rotY(yaw + sin(T * 0.55) * 0.34 * M4.stand + sin(T * 0.4) * 0.12 * (apart + clear)), rotX((turnBy.y + lean.y * 0.2) * grounded)));
     const pose = change === 0 ? poseOf(i) : mixAll(poseOf(i), poseOf(j), change);
     const swing = sin(T * 1.3) * 0.035 * M4.job, ringing = sin(T * 46) * 0.014 * M4.call * smooth(0.78, 0.84, T / 3.2 % 1);
     const jump = quiet ? 0 : Math.floor(t * 7), slip = (k) => sin(jump * 12.9 + k * 4.1) * bug;
@@ -861,7 +862,8 @@
     build(body, 0, M4.three ? mixAll(shell, linear(BRIGHT[1]), M4.three) : shell);
     if (M4.three > 0.02) for (const k of [-1, 1]) build(mul(body, move(k * 5.95 * M4.three, 0, -1.3 * (1 - M4.three))), k, linear(BRIGHT[k + 1]));
 
-    if (M4.stand > 0.01) for (const p of [extra.stand, extra.edge]) add(p, chain(world, move(pose[0], lerp(FLOOR - 0.6, FLOOR + 0.3, M4.stand), -0.2), rotX(-Math.PI / 2), size(M4.stand)));
+    // the stand stays still when the console on it turns
+    if (M4.stand > 0.01) for (const p of [extra.stand, extra.edge]) add(p, chain(move(0, lerp(FLOOR - 0.6, FLOOR + 0.3, M4.stand), 0), rotX(-Math.PI / 2), size(M4.stand)));
     if (M4.job > 0.01) for (const k of [-1, 1]) {
       const at = chain(body, move(k * 1.95, TOP + (1 - M4.job) * 9, 0));
       add(extra.clip, at);
