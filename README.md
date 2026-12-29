@@ -38,10 +38,21 @@ The `<span data-year>` placeholders in every footer (and on the copyright page) 
 ### The 3D console
 Every page shows the same console. Each element with `data-cart="..."` is one step of the page: when you scroll to it, that cartridge goes in. The cartridges are listed in `CARTS` at the top of `assets/js/console.js`.
 
+`data-state="..."` on the same element changes how the console looks, so each kind of thing is easy to tell apart:
+
+| data-state | The console |
+| --- | --- |
+| `released` | on a lit stand, painted in its own colour |
+| `progress` | taken apart, parts in the air |
+| `open` | clear shell, you see the inside |
+| `cancelled` | grey, on its side, broken screen |
+| `job` | hangs on a strap like a work pass |
+| `tools`, `languages`, `contact`, `bug`, `privacy`, `terms`, `copyright` | one look each |
+
 The `<body>` class picks the layout: `home` (one big step at a time), `list` (work, about, contact) or `read` (long text; the console is hidden on phones). Without WebGL the pages still work as plain text. The home page prints as a plain CV.
 
 ### Adding a project
-1. Open `work.html` and copy one of the `<section>` blocks under released, in progress, open source or cancelled. Update the title, the small line under it, the text, the link and `data-cart`.
+1. Open `work.html` and copy one of the `<section>` blocks under released, in progress, open source or cancelled. Update the title, the small line under it, the text, the link, `data-cart` and `data-state`.
 2. Add its cartridge to `CARTS` in `assets/js/console.js`: a colour, and a picture or words.
 3. If it is a main project, copy one of the `<section>` blocks in `index.html` too, and give its cartridge a `home` value (the `id` of that section).
 4. Put its icon (square) and picture in `assets/img/`.

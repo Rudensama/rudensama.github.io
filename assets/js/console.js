@@ -77,6 +77,8 @@
   const spotsOnPage = [...document.querySelectorAll('[data-cart]')];
   const steps = spotsOnPage.map((el) => CARTS[el.dataset.cart]);
   if (!steps.length || steps.includes(undefined)) return;
+  // What kind of thing each step is (data-state). It changes how the console looks: see "how each state looks".
+  const states = spotsOnPage.map((el) => el.dataset.state || '');
   const END = steps.length - 1;
   const page = document.body.classList;
   const LIST = page.contains('list'), READ = page.contains('read');
@@ -95,7 +97,7 @@
   /* ---------- shapes ---------- */
 
   // A block with round corners and soft edges, as a flat list: x y z, then the way it faces.
-  function block(w, h, r, z0, z1, soft, x = 0, y = 0, steps = 10, open = false) {
+  function block(w, h, r, z0, z1, soft, x = 0, y = 0, steps = 10, open = '', soft0 = soft) {
     const out = [], edge = [];
     for (let c = 0; c < 4; c++) {
       for (let i = 0; i <= steps; i++) {
@@ -105,7 +107,7 @@
     }
     const levels = [];
     for (let i = 0; i <= 4; i++) { const a = i / 4 * TAU / 4; levels.push([soft * (1 - sin(a)), z1 - soft * (1 - cos(a)), sin(a), cos(a)]); }
-    for (let i = 4; i >= 0; i--) { const a = i / 4 * TAU / 4; levels.push([soft * (1 - sin(a)), z0 + soft * (1 - cos(a)), sin(a), -cos(a)]); }
+    for (let i = 4; i >= 0; i--) { const a = i / 4 * TAU / 4; levels.push([soft0 * (1 - sin(a)), z0 + soft0 * (1 - cos(a)), sin(a), -cos(a)]); }
     const at = ([c, s, px, py], [d, z, nr, nz]) => [x + px + c * (r - d), y + py + s * (r - d), z, c * nr, s * nr, nz];
     edge.forEach((e, i) => {
       const f = edge[(i + 1) % edge.length];
@@ -113,12 +115,19 @@
         const a = at(e, levels[l]), b = at(e, levels[l + 1]), c = at(f, levels[l + 1]), d = at(f, levels[l]);
         out.push(...a, ...b, ...c, ...a, ...c, ...d);
       }
-      if (!open) out.push(x, y, z1, 0, 0, 1, ...at(e, levels[0]), ...at(f, levels[0]));
-      out.push(x, y, z0, 0, 0, -1, ...at(e, levels[9]), ...at(f, levels[9]));
+      if (!open.includes('front')) out.push(x, y, z1, 0, 0, 1, ...at(e, levels[0]), ...at(f, levels[0]));
+      if (!open.includes('back')) out.push(x, y, z0, 0, 0, -1, ...at(e, levels[9]), ...at(f, levels[9]));
     });
     return out;
   }
   const round = (r, z0, z1, soft, x, y) => block(r * 2, r * 2, r, z0, z1, soft, x, y, 14);
+
+  // A flat ring, 1 wide from the middle
+  const ring = (thin) => {
+    const out = [], N = 72, at = (i, r) => [cos(i / N * TAU) * r, sin(i / N * TAU) * r, 0, 0, 0, 1];
+    for (let i = 0; i < N; i++) out.push(...at(i, 1), ...at(i + 1, 1), ...at(i + 1, 1 - thin), ...at(i, 1), ...at(i + 1, 1 - thin), ...at(i, 1 - thin));
+    return out;
+  };
 
   // How far a point is outside a box with round corners (less than 0 is inside)
   const outside = (x, y, w, h, r) => {
@@ -161,7 +170,7 @@
   void main(){ vec4 w=uM*vec4(p,1.); vW=w.xyz; vP=p; vn=n; vN=mat3(uM)*n; vS=uL*w; gl_Position=uVP*w; }`;
   const FRAG = `${HEAD}
   in vec3 vN, vW, vP, vn; in vec4 vS; out vec4 o;
-  uniform vec3 uEye, uCol, uTint, uScreen; uniform float uRough, uFloor, uGlow; uniform vec4 uBox; uniform bool uMirror, uLit;
+  uniform vec3 uEye, uCol, uTint, uScreen; uniform float uRough, uFloor, uGlow, uAlpha; uniform vec4 uBox; uniform bool uMirror, uLit;
   uniform sampler2D uTex; uniform sampler2DShadow uShadow;
   const vec3 SUN = normalize(vec3(-.45,.8,.75));
   float lamp(vec3 d, vec3 c, vec2 size, float soft){
@@ -181,6 +190,7 @@
   }
   void main(){
     vec3 N=normalize(vN), V=normalize(uEye-vW), l=normalize(vn), base=uCol; vec4 t=vec4(0);
+    if (dot(N,V)<-.15) N=-N; // the inside of an open shell
     if (uBox.z>0. && l.z>.9) {
       t=texture(uTex,vec2(.5)+vec2(vP.x-uBox.x,uBox.y-vP.y)/uBox.zw*.5);
       if (!uLit) base=mix(base,pow(t.rgb,vec3(2.2)),t.a);
@@ -201,7 +211,7 @@
       float far=clamp(fwidth(q.x)*1.6,0.,1.), line=mix(1.-.30*smoothstep(.55,.95,max(e.x,e.y)),.9,far);
       seen=t.rgb*uGlow*line + seen*.6;
     }
-    o=vec4(seen, uMirror ? .34*smoothstep(uFloor-2.1,uFloor,vW.y) : 1.);
+    o=vec4(seen, (uMirror ? .34*smoothstep(uFloor-2.1,uFloor,vW.y) : 1.)*(uAlpha+(1.-uAlpha)*min(1.,uAlpha*4.)*fr));
   }`;
 
   // The coloured light on the wall behind
@@ -313,6 +323,10 @@
     ...PILLS.map(([px, py]) => dip(outside(x - px, y - py, 0.58, 0.24, 0.12), 0.06, 0.05)),
   );
 
+  const UNIT = 4, COLS = 60, ROWS = 40; // a small, old kind of screen: 240 by 160 dots
+  const viewShape = block(...VIEW, 0.08, DEEP - 0.05, DEEP - 0.006, 0.002, 0, VIEW_Y), viewBox = [0, VIEW_Y, VIEW[0] / 2, VIEW[1] / 2];
+  let word = 0;
+
   const letter = (t, color) => picture(128, 128, (g, w, h) => { lines(g, [t], w / 2, h / 2, 84, 0, color); }).tex;
   const glassPrint = picture(1024, 758, (g, w) => lines(g, ['rudensama'], w / 2, 708, 40, 0, DIM)).tex;
   const padPrint = picture(256, 256, (g) => {
@@ -330,26 +344,138 @@
   const wheelShape = [];
   for (let i = 0; i < 9; i++) wheelShape.push(...block(0.16, 0.035, 0.012, -0.13, 0.13, 0.01, W / 2 + 0.01, 1.1 + (i - 4) * 0.06, 3));
 
+  // `far` is how far a part moves out when the console is taken apart. `part` says who paints it.
+  const back = piece(block(W, H, CORNER, -DEEP, 0, 0.004, 0, 0, 20, 'front', SOFT), SHELL, { rough: 0.3, part: 'shell', far: -1.5 });
+  const front = piece([...block(W, H, CORNER, 0, DEEP, SOFT, 0, 0, 20, 'front back', 0.004), ...sheet(W - SOFT * 2 + 0.02, H - SOFT * 2 + 0.02, CORNER - SOFT + 0.01, DEEP, hollow)], SHELL, { rough: 0.3, part: 'shell', far: 1.2 });
   const base = [
-    piece([...block(W, H, CORNER, -DEEP, DEEP, SOFT, 0, 0, 20, true), ...sheet(W - SOFT * 2 + 0.02, H - SOFT * 2 + 0.02, CORNER - SOFT + 0.01, DEEP, hollow)], SHELL, { rough: 0.3 }),
     // the line where the two halves of the shell meet
-    piece(block(W + 0.008, H + 0.008, CORNER + 0.004, -0.016, 0.016, 0.002, 0, 0, 20), BLACK, { rough: 0.6 }),
-    ...STRIPES.map((c, i) => piece(block(W - SOFT * 2, 0.0752, 0.003, DEEP - 0.02, DEEP + 0.008, 0.002, 0, -0.27 - i * 0.075, 2), linear(hex(c)), { rough: 0.3 })),
+    piece(block(W + 0.008, H + 0.008, CORNER + 0.004, -0.016, 0.016, 0.002, 0, 0, 20, 'front back'), BLACK, { rough: 0.6, far: -1.5 }),
+    ...STRIPES.map((c, i) => piece(block(W - SOFT * 2, 0.0752, 0.003, DEEP - 0.02, DEEP + 0.008, 0.002, 0, -0.27 - i * 0.075, 2), linear(hex(c)), { rough: 0.3, part: 'paint', far: 1.2 })),
     // a wheel on the side
     piece(wheelShape, KEY, { rough: 0.3 }),
     piece(block(2.0, 0.5, 0.1, 0, 0.1, 0.02), BLACK, { slot: true, rough: 0.6 }),
-    piece(block(...GLASS, 0.22, DEEP - 0.08, DEEP - 0.01, 0.03, 0, GLASS_Y), BLACK, { rough: 0.02, tex: glassPrint, box: [0, GLASS_Y, GLASS[0] / 2, GLASS[1] / 2] }),
-    piece(holes, BLACK, { rough: 0.8 }),
-    piece(PILLS.flatMap(([x, y]) => block(0.46, 0.14, 0.07, DEEP - 0.08, DEEP + 0.025, 0.03, x, y)), GREY, { rough: 0.25 }),
+    piece(block(...GLASS, 0.22, DEEP - 0.08, DEEP - 0.01, 0.03, 0, GLASS_Y), BLACK, { rough: 0.02, far: 1.95, tex: glassPrint, box: [0, GLASS_Y, GLASS[0] / 2, GLASS[1] / 2] }),
+    piece(holes, BLACK, { rough: 0.8, far: 1.2 }),
+    piece(PILLS.flatMap(([x, y]) => block(0.46, 0.14, 0.07, DEEP - 0.08, DEEP + 0.025, 0.03, x, y)), GREY, { rough: 0.25, far: 2.2 }),
     // the back: four screws
-    piece([[-2, 3], [2, 3], [-2, -3], [2, -3]].flatMap(([x, y]) => round(0.12, -DEEP - 0.006, -DEEP + 0.05, 0.005, x, y)), KEY, { rough: 0.1 }),
+    piece([[-2, 3], [2, 3], [-2, -3], [2, -3]].flatMap(([x, y]) => round(0.12, -DEEP - 0.006, -DEEP + 0.05, 0.005, x, y)), KEY, { rough: 0.1, far: -2.3 }),
   ];
+
+  // What is inside: a board with chips. You see it when the shell is open or clear.
+  const boardPrint = picture(768, 1088, (g, w, h) => {
+    g.strokeStyle = '#4fae86'; g.lineWidth = 5; g.lineJoin = 'round';
+    for (let i = 0; i < 9; i++) { // lines from the slot to the big chip, and from there down to the buttons
+      const x = 250 + i * 33;
+      g.beginPath(); g.moveTo(x, 40); g.lineTo(x, 130 + abs(i - 4) * 16); g.lineTo(300 + i * 21, 220 + abs(i - 4) * 10); g.lineTo(300 + i * 21, 330); g.stroke();
+      const to = i < 5 ? 90 + i * 34 : 480 + (i - 5) * 52;
+      g.beginPath(); g.moveTo(300 + i * 21, 500); g.lineTo(300 + i * 21, 590 + abs(i - 4) * 14); g.lineTo(to, 740 + abs(i - 4) * 12); g.lineTo(to, 960); g.stroke();
+    }
+    g.fillStyle = '#e2b659';
+    for (let i = 0; i < 9; i++) { g.fillRect(238 + i * 33, 14, 24, 44); g.beginPath(); g.arc(i < 5 ? 90 + i * 34 : 480 + (i - 5) * 52, 966, 11, 0, TAU); g.fill(); }
+  }).tex;
+  const inside = [
+    piece(block(4.8, 6.8, 0.4, -0.05, 0.03, 0.01), linear('#17684a'), { rough: 0.35, tex: boardPrint, box: [0, 0, 2.4, 3.4] }),
+    piece([...block(1.5, 1.3, 0.06, 0.03, 0.24, 0.02, 0, 0.85), ...block(0.9, 1.5, 0.05, 0.03, 0.17, 0.02, -1.65, 0.6), ...block(0.9, 0.7, 0.05, 0.03, 0.17, 0.02, 1.65, 1.3)], KEY, { rough: 0.25 }),
+    piece([...round(0.27, 0.03, 0.42, 0.04, 1.4, 0.2), ...round(0.2, 0.03, 0.36, 0.04, 1.95, 0.1), ...round(0.62, -0.02, 0.14, 0.04, 1.4, -2.55), ...block(0.7, 0.26, 0.12, 0.03, 0.22, 0.06, -0.2, -2.7)], linear('#b9bcc4'), { rough: 0.08 }),
+    piece([0, 1, 2].flatMap((i) => block(0.2, 0.36, 0.05, 0.03, 0.17, 0.03, -2 + i * 0.32, -0.75)), linear(hex('--mmf')), { rough: 0.2 }),
+  ];
+
   const cross = [...block(0.4, 1.2, 0.07, DEEP - 0.12, DEEP + 0.13, 0.05), ...block(1.2, 0.4, 0.07, DEEP - 0.12, DEEP + 0.13, 0.05)];
   const pad = piece(cross, KEY, { rough: 0.25, tex: padPrint, box: [0, 0, 0.6, 0.6] });
   const cap = round(0.3, DEEP - 0.1, DEEP + 0.15, 0.11);
   const knobA = piece(cap, linear(hex('--hex')), { rough: 0.1, tex: letter('A', '#8d2650'), box: [0, 0, 0.17, 0.17] });
   const knobB = piece(cap, linear(hex('--mmf')), { rough: 0.1, tex: letter('B', '#7d5a00'), box: [0, 0, 0.17, 0.17] });
   const lampOn = piece(round(0.035, DEEP - 0.04, DEEP - 0.004, 0.003, 0, 0), [1, 1, 1], { lamp: true });
+
+  /* ---------- how each state looks ---------- */
+
+  // released: on a round stand, painted in its own colour
+  // progress: taken apart, parts in the air
+  // open: a clear shell
+  // cancelled: grey, on its side, broken, a button fell off
+  // job: hangs on a strap like a work pass
+  // tools: three small consoles
+  // languages: speech bubbles
+  // contact: an antenna that sends a signal
+  // bug: the parts are not in their place
+  // privacy: shows its back. terms: prints a paper. copyright: has a seal
+  const has = (name) => states.includes(name);
+  const GREYED = linear('#5b5d62'), PALE = linear('#e6e3dc'), DARK = linear('#34363d'), STEEL = linear('#b9bcc4');
+  const shellOf = (i) => {
+    const s = states[i], c = linear(steps[i].color);
+    if (s === 'released') return mixAll(SHELL, c, 0.85);
+    if (s === 'cancelled') return GREYED;
+    if (s === 'open') return mixAll(PALE, c, 0.6);
+    if (s === 'job' || s === 'privacy') return DARK;
+    if (s === 'languages') return linear(BRIGHT[word]);
+    return s === 'contact' || s === 'progress' ? PALE : SHELL;
+  };
+  // Where the body stands: x, y, z, then turned around x, y, z, then size
+  const poseOf = (i) => {
+    const flip = states.slice(0, i).filter((s) => s === 'cancelled').length % 2 ? -1 : 1;
+    return {
+      released: [0, 0.06, -0.2, 0, 0, 0, 0.86],
+      progress: [0.1, 0.15, -0.6, 0.06, -0.5, 0, 0.84],
+      open: [0, 0.1, 0, 0, -0.16, 0, 1],
+      cancelled: [flip * 0.35, -1.48, 0, 0, 0.14 + flip * 0.16, flip * Math.PI / 2, 0.92],
+      job: [0, 0.15, 0, 0, 0.1, 0, 0.94],
+      tools: [0, -0.7, 0.6, 0, 0.2, 0, 0.5],
+      languages: [0, -0.1, -0.4, 0, 0.1, 0, 0.88],
+      contact: [-0.4, -0.75, 0, 0, 0, 0, 0.8],
+      bug: [0, 0, 0, 0, 0, -0.07, 0.95],
+      privacy: [0, 0, 0, 0, Math.PI + 0.1, 0, 1],
+      terms: [0, -0.85, 0, 0, 0, 0, 0.76],
+    }[states[i]] || [0, 0, 0, 0, 0, 0, 1];
+  };
+
+  const extra = {};
+  if (has('released')) {
+    extra.stand = piece(round(2.6, 0, 0.42, 0.08), KEY, { rough: 0.15 });
+    extra.edge = piece(round(2.625, 0.17, 0.23, 0.01), BLACK, { lamp: true });
+  }
+  if (has('job')) {
+    extra.strap = piece([...block(0.42, 9, 0.02, -0.03, 0.03, 0.01, 0, 4.5, 3)], BLACK, { rough: 0.7, tinted: true });
+    extra.clip = piece([...block(0.62, 0.34, 0.08, -0.12, 0.12, 0.05, 0, 0.16), ...block(0.2, 0.4, 0.05, -0.08, 0.08, 0.04, 0, -0.1)], STEEL, { rough: 0.06 });
+  }
+  if (has('contact')) {
+    extra.rod = piece([...block(0.13, 1, 0.06, -0.065, 0.065, 0.05, 0, 0.5), ...block(0.08, 1.9, 0.035, -0.04, 0.04, 0.03, 0, 0.95)], STEEL, { rough: 0.06 });
+    extra.tip = piece(round(0.17, -0.17, 0.17, 0.169), BLACK, { lamp: true });
+    extra.wave = piece(ring(0.07), BLACK, { rough: 1, wave: true });
+  }
+  if (has('languages')) {
+    extra.bubbles = HELLO.map((t, i) => {
+      const tex = picture(640, 256, (g, w, h) => lines(g, [t], w / 2, h / 2, 116, 0, BG, 540)).tex, side = i === 1 ? -1 : 1;
+      const tail = [-0.5, -0.5, 0.1, 0, 0, 0.6, 0, -0.5, 0.1, 0, 0, 0.6, -0.62, -0.98, 0.1, 0, 0, 0.6].map((v, k) => k % 6 ? v : v * side);
+      return piece([...block(3, 1.2, 0.42, 0, 0.16, 0.05), ...tail], linear(BRIGHT[i]), { rough: 0.25, tex, box: [0, 0, 1.5, 0.6] });
+    });
+  }
+  if (has('tools')) {
+    extra.screens = [0, 2].map((k) => {
+      const c = CARTS.engines, tex = picture(COLS * UNIT, ROWS * UNIT, (g) => { g.scale(UNIT, UNIT); g.fillStyle = '#17181c'; g.fillRect(0, 0, COLS, ROWS); lines(g, [c.text[k]], COLS / 2, ROWS / 2, 14, 0, BRIGHT[k], 50); }).tex;
+      return piece(viewShape, BLACK, { rough: 0.03, lit: true, tex, box: viewBox });
+    });
+  }
+  if (has('privacy')) {
+    const tex = picture(1024, 512, (g, w, h) => lines(g, ['privacy'], w / 2, h / 2, 200, 0, BG)).tex;
+    extra.label = piece(block(3.4, 1.7, 0.16, DEEP - 0.02, DEEP + 0.02, 0.01, 0, 0.9), linear(NOM), { rough: 0.4, tex, box: [0, 0.9, 1.7, 0.85] });
+  }
+  if (has('terms')) {
+    const tex = picture(512, 640, (g, w) => {
+      lines(g, ['terms'], w / 2, 90, 84, 0, BG);
+      g.fillStyle = '#9a968c';
+      for (let i = 0; i < 11; i++) g.fillRect(60, 170 + i * 42, [392, 360, 380, 250, 392, 340, 392, 180, 370, 392, 300][i], 13);
+    }).tex;
+    extra.paper = piece(block(3.2, 4, 0.03, -0.012, 0.012, 0.004), linear('#f2efe6'), { rough: 0.9, tex, box: [0, 0, 1.6, 2] });
+  }
+  if (has('copyright')) {
+    const tex = picture(512, 512, (g, w, h) => {
+      g.strokeStyle = BG; g.lineWidth = 9; g.beginPath(); g.arc(w / 2, h / 2, 205, 0, TAU); g.stroke();
+      lines(g, ['©'], w / 2, h / 2, 300, 0, BG);
+    }).tex;
+    const teeth = [];
+    for (let i = 0; i < 24; i++) teeth.push(...round(0.17, 0, 0.14, 0.04, cos(i / 24 * TAU) * 1.08, sin(i / 24 * TAU) * 1.08));
+    extra.seal = piece([...round(1.1, 0, 0.2, 0.05), ...teeth], linear(MMF), { rough: 0.12, tex, box: [0, 0, 1.1, 1.1] });
+  }
 
   fan.forEach((c) => {
     const label = picture(512, 512, (g, w, h) => {
@@ -371,10 +497,9 @@
 
   /* ---------- what the screen shows ---------- */
 
-  const UNIT = 4, COLS = 60, ROWS = 40; // a small, old kind of screen: 240 by 160 dots
-  let current = 0, word = 0, holding = false;
+  let current = 0, holding = false;
   const game = { on: false, over: false, y: 18, v: 0, t: 0, score: 0, walls: [] };
-  const screen = picture(COLS * UNIT, ROWS * UNIT, (g) => {
+  const drawScreen = (g) => {
     const c = steps[current];
     g.scale(UNIT, UNIT);
     g.fillStyle = c.back || '#17181c';
@@ -396,21 +521,54 @@
       g.font = `700 10px ${FONT}`; g.textAlign = 'left';
       const name = 'rudensama'; let x = (COLS - g.measureText(name).width) / 2;
       [...name].forEach((ch, k) => { g.fillStyle = BRIGHT[k % 4]; g.fillText(ch, x, 22); x += g.measureText(ch).width; });
-    } else if (c.one) lines(g, [c.text[word]], COLS / 2, ROWS / 2, word === 2 ? 9 : 12, 0, BRIGHT[word]);
+    } else if (states[current] === 'tools') lines(g, [c.text[1]], COLS / 2, ROWS / 2, 14, 0, BRIGHT[1], 50);
+    else if (c.one) lines(g, [c.text[word]], COLS / 2, ROWS / 2, word === 2 ? 9 : 12, 0, BRIGHT[word]);
     else {
       lines(g, c.text, COLS / 2, ROWS / 2 - (c.note ? 3.5 : 0), c.many ? 9 : 12, c.many ? 10 : 12, c.many ? BRIGHT : c.color, 50);
       if (c.note) lines(g, [c.note], COLS / 2, 33.5, 4.6, 0, INK, 52);
     }
+  };
+  // broken glass: lines that run out from one point
+  function crack(g) {
+    g.strokeStyle = '#e8e8ea'; g.lineWidth = 0.35;
+    for (let i = 0; i < 9; i++) {
+      let a = i / 9 * TAU + sin(i * 7) * 0.25, x = 41, y = 13;
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 1; k < 7; k++) { a += sin(i * 5 + k * 3) * 0.35; x += cos(a) * k * 2.2; y += sin(a) * k * 2.2; g.lineTo(x, y); }
+      g.stroke();
+    }
+    for (const r of [4, 9]) {
+      g.beginPath();
+      for (let i = 0; i <= 9; i++) { const a = i / 9 * TAU + sin(i % 9 * 7) * 0.25, d = r * (1 + sin(i % 9 * 4) * 0.25); g.lineTo(41 + cos(a) * d, 13 + sin(a) * d); }
+      g.stroke();
+    }
+  }
+  // a picture that jumps: bands of it move sideways
+  function jumble(g) {
+    const n = still.matches ? 3 : Math.floor(now() * 7), copy = document.createElement('canvas');
+    copy.width = COLS * UNIT; copy.height = ROWS * UNIT;
+    copy.getContext('2d').drawImage(g.canvas, 0, 0);
+    for (let i = 0; i < 6; i++) {
+      const y = abs(sin(n * 3.1 + i * 9.7)) * 36, high = 2 + abs(sin(n + i * 5)) * 5, by = sin(n * 5.3 + i * 2.9) * 9;
+      g.drawImage(copy, 0, y * UNIT, COLS * UNIT, high * UNIT, by, y, COLS, high);
+      if (i < 3) { g.fillStyle = BRIGHT[(n + i) % 5]; g.fillRect(abs(sin(n * 2.3 + i * 4)) * 50, y, 7, 1); }
+    }
+  }
+  const screen = picture(COLS * UNIT, ROWS * UNIT, (g) => {
+    g.save(); drawScreen(g); g.restore();
+    g.scale(UNIT, UNIT);
+    if (states[current] === 'cancelled') crack(g);
+    if (states[current] === 'bug') jumble(g);
   });
   gl.bindTexture(gl.TEXTURE_2D, screen.tex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  const view = piece(block(...VIEW, 0.08, DEEP - 0.05, DEEP - 0.006, 0.002, 0, VIEW_Y), BLACK, { rough: 0.03, lit: true, tex: screen.tex, box: [0, VIEW_Y, VIEW[0] / 2, VIEW[1] / 2] });
+  const view = piece(viewShape, BLACK, { rough: 0.03, lit: true, tex: screen.tex, box: viewBox });
 
   let shown = '';
   function show(i, t) {
     current = i;
     word = steps[i].one ? Math.floor(t / 2.2) % HELLO.length : 0;
-    const id = `${i}/${word}`;
+    const id = `${i}/${word}/${states[i] === 'bug' && !still.matches ? Math.floor(t * 7) : 0}`;
     if (id === shown && !steps[i].game) return;
     shown = id;
     screen.paint();
@@ -460,6 +618,8 @@
     return o;
   };
   const move = (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
+  const size = (x, y = x, z = x) => [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1];
+  const chain = (...list) => list.reduce(mul);
   const rotX = (a) => [1, 0, 0, 0, 0, cos(a), sin(a), 0, 0, -sin(a), cos(a), 0, 0, 0, 0, 1];
   const rotY = (a) => [cos(a), 0, -sin(a), 0, 0, 1, 0, 0, sin(a), 0, cos(a), 0, 0, 0, 0, 1];
   const rotZ = (a) => [cos(a), sin(a), 0, 0, -sin(a), cos(a), 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
@@ -598,13 +758,16 @@
   };
 
   // Where a cartridge is: 0 waits in the fan, 0.5 hangs over the console, 1 is in the slot
-  function cartPlace(i, q) {
+  function cartPlace(i, q, world, home, loose) {
     const n = fan.length, a = -(i - (n - 1) / 2) * min(0.216, 1.73 / (n - 1)), r = 4.75;
     const rest = [-sin(a) * r, -1.42 + cos(a) * r, -0.75 - (n - i) * min(0.17, 1.9 / n), a];
     const above = [0, TOP + 0.5, 0, 0], slot = [0, TOP - 0.75 + 0.42, 0, 0];
     const p = q < 0.55 ? mixAll(rest, above, smooth(0, 0.55, q)) : mixAll(above, slot, smooth(0.55, 1, q) ** 1.6);
     if (q < 0.55) p[1] += sin(smooth(0, 0.55, q) * Math.PI) * 0.7;
-    return mul(move(p[0], p[1], p[2]), rotZ(p[3]));
+    const M = mul(move(p[0], p[1], p[2]), rotZ(p[3])), k = smooth(0, 0.55, q);
+    if (k === 0) return mul(world, M);
+    const there = chain(home, move(loose * 0.1, loose * 0.4, 0), M, rotZ(loose * -0.13));
+    return k === 1 ? there : mixAll(mul(world, M), there, k);
   }
 
   function frame(ms) {
@@ -624,13 +787,15 @@
     // Between two steps the screen goes dark, and one cartridge takes the place of the other
     const i = max(0, min(END - 1, Math.floor(step))), f = step - i, j = min(END, i + 1);
     const start = calm ? 1 : smooth(0.2, 0.9, t - born);
-    const power = start * (1 - smooth(0.04, 0.26, f) * (1 - smooth(0.8, 0.97, f)));
+    let power = start * (1 - smooth(0.04, 0.26, f) * (1 - smooth(0.8, 0.97, f)));
     const inSlot = f < 0.06 ? i : f > 0.94 ? j : -1;
     if (inSlot !== seated) { if (inSlot > 0 && seated === -1) hitAt = t; seated = inSlot; }
     if ((game.on || game.over) && !steps[Math.round(step)].game) Object.assign(game, { on: false, over: false, walls: [] });
     playGame(dt);
     show(f < 0.5 ? i : j, t);
-    const tint = mixAll(tints[i], tints[j], smooth(0.3, 0.7, f));
+    const change = smooth(0.2, 0.8, f), tint = mixAll(tints[i], tints[j], smooth(0.3, 0.7, f));
+    // how much of each state you see now, from 0 to 1
+    const much = (name) => (states[i] === name ? 1 - change : 0) + (states[j] === name && j !== i ? change : 0);
     const kick = calm ? 0 : exp(-(t - hitAt) * 7) * sin((t - hitAt) * 26) * 0.05;
 
     const w = canvas.clientWidth, h = canvas.clientHeight, dpr = min(devicePixelRatio || 1, 2);
@@ -651,32 +816,88 @@
     const quiet = calm || READ;
     const sway = quiet ? 0 : sin(t * 0.7) * 0.03;
     const yaw = lerp(-0.42, sin(step * 1.9) * 0.16 - 0.24, smooth(0, 1, step)) + sway + turnBy.x + lean.x * 0.4;
-    const world = mul(move(0, (quiet ? 0 : sin(t * 1.1) * 0.05) - kick, 0), mul(rotY(yaw), rotX(turnBy.y + lean.y * 0.2)));
-    const body = mul(world, move(0, -0.75, 0));
+    const M4 = { apart: much('progress'), clear: much('open'), broken: much('cancelled'), job: much('job'), stand: much('released'), three: much('tools'), talk: much('languages'), call: much('contact'), bug: much('bug') };
+    const { apart, clear, broken, bug } = M4, T = quiet ? 0 : t;
+    if (broken) power *= 1 - broken * (0.35 + (sin(T * 23) * sin(T * 3.1) > 0.55 ? 0.4 : 0));
 
-    const list = [];
-    const add = (p, M) => list.push({ p, M });
-    for (const p of base) {
-      if (p.slot) add(p, mul(body, mul(move(0, TOP - 0.09, 0), rotX(-Math.PI / 2))));
-      else add(p, body);
+    const firm = (1 - broken) * (1 - M4.stand) * (1 - M4.job); // these do not float
+    const world = mul(move(0, sin(T * 1.1) * 0.05 * firm - kick, 0), mul(rotY(yaw + sin(T * 0.55) * 0.34 * M4.stand + sin(T * 0.4) * 0.12 * (apart + clear)), rotX(turnBy.y + lean.y * 0.2)));
+    const pose = change === 0 ? poseOf(i) : mixAll(poseOf(i), poseOf(j), change);
+    const swing = sin(T * 1.3) * 0.035 * M4.job, ringing = sin(T * 46) * 0.014 * M4.call * smooth(0.78, 0.84, T / 3.2 % 1);
+    const jump = quiet ? 0 : Math.floor(t * 7), slip = (k) => sin(jump * 12.9 + k * 4.1) * bug;
+    const body = chain(world, move(0, 8, 0), rotZ(swing), move(pose[0] + slip(9) * 0.05, pose[1] - 8.75, pose[2]), rotY(pose[4]), rotX(pose[3]), rotZ(pose[5] + ringing), size(pose[6]));
+
+    // Shadows are not made by things that are clear or that give light
+    const list = [], late = [];
+    const add = (p, M, col = p.col, alpha = 1) => { (alpha < 1 ? late : list).push({ p, M, col, alpha }); };
+    const spread = apart * (0.92 + sin(T * 0.8) * 0.08);
+    const out = (p, M) => (spread && p.far ? mul(M, move(0, 0, p.far * spread)) : M);
+    const shell = mixAll(shellOf(i), shellOf(j), change);
+    const paint = (col) => (broken ? mixAll(col, GREYED.map((v) => v * 0.45), broken) : col);
+    // One console. `which`: 0 is the real one, -1 and 1 stand beside it
+    const build = (at, which, shellCol) => {
+      const off = bug ? mul(at, chain(move(slip(1) * 0.05 + bug * 0.08, 0, bug * 0.1), move(0, VIEW_Y, 0), rotZ(bug * 0.11 + slip(2) * 0.012), move(0, -VIEW_Y, 0))) : at;
+      if (apart + clear > 0.01) for (const p of inside) add(p, at);
+      for (const p of base) {
+        if (p.slot) add(p, chain(at, move(0, TOP - 0.09, 0), rotX(-Math.PI / 2)));
+        else add(p, out(p, p.tex ? off : at), p.part === 'paint' ? paint(p.col) : p.col);
+      }
+      add(back, out(back, at), shellCol, 1 - clear * 0.8);
+      add(front, out(front, at), shellCol, 1 - clear * 0.8);
+      const up = spread * 2.3 + bug * 0.12;
+      const parts = [[pad, chain(at, move(PAD[0] + bug * 0.2, PAD[1] + slip(3) * 0.05, up), rotZ(bug * 0.5), rotY((press.right - press.left) * 0.12))],
+        [knobA, chain(at, move(A[0] - bug * 0.35, A[1] + bug * 0.42 + slip(4) * 0.06, up - press.a * 0.1), rotZ(bug * 2.6))],
+        [knobB, chain(at, move(B[0] + bug * 0.62, B[1] - bug * 0.3 + slip(5) * 0.06, up - press.b * 0.1), rotZ(bug * -0.9))]];
+      // of a broken console one of these is on the floor
+      const gone = broken ? 2 - states.slice(0, states[i] === 'cancelled' ? i : j).filter((s) => s === 'cancelled').length % 3 : -1;
+      parts.forEach(([p, M], k) => {
+        if (k === gone) M = mixAll(M, chain(world, move(-Math.sign(pose[5]) * 3.75, FLOOR - DEEP + 0.12, 0.5), rotX(-Math.PI / 2), rotZ(0.6)), broken);
+        add(p, M, k ? paint(p.col) : p.col);
+      });
+      const ahead = mul(off, move(0, 0, spread * 2.05));
+      add(which ? extra.screens[which < 0 ? 0 : 1] : view, ahead);
+      add(lampOn, mul(ahead, move(-2.16, 1.78, 0)));
+    };
+    build(body, 0, M4.three ? mixAll(shell, linear(BRIGHT[1]), M4.three) : shell);
+    if (M4.three > 0.02) for (const k of [-1, 1]) build(mul(body, move(k * 5.95 * M4.three, 0, -1.3 * (1 - M4.three))), k, linear(BRIGHT[k + 1]));
+
+    if (M4.stand > 0.01) for (const p of [extra.stand, extra.edge]) add(p, chain(world, move(pose[0], lerp(FLOOR - 0.6, FLOOR + 0.3, M4.stand), -0.2), rotX(-Math.PI / 2), size(M4.stand)));
+    if (M4.job > 0.01) for (const k of [-1, 1]) {
+      const at = chain(body, move(k * 1.95, TOP + (1 - M4.job) * 9, 0));
+      add(extra.clip, at);
+      add(extra.strap, chain(at, move(0, 0.22, 0), rotZ(k * 0.13)), tint.map((v) => v * 0.8));
     }
-    add(pad, mul(body, mul(move(PAD[0], PAD[1], 0), rotY((press.right - press.left) * 0.12))));
-    add(knobA, mul(body, move(A[0], A[1], -press.a * 0.1)));
-    add(knobB, mul(body, move(B[0], B[1], -press.b * 0.1)));
-    add(view, body);
-    add(lampOn, mul(body, move(-2.16, 1.78, 0)));
+    if (M4.call > 0.01) {
+      const at = chain(body, move(2.05, TOP - 0.1, -0.1), rotZ(-0.1));
+      add(extra.rod, mul(at, size(1, M4.call * 1.05, 1)));
+      const end = mul(at, move(0, 2.05 * M4.call, 0));
+      add(extra.tip, end);
+      for (let k = 0; k < 3; k++) {
+        const go = (T * 0.45 + k / 3 + 0.15) % 1;
+        add(extra.wave, mul(end, size(0.3 + go * 2.6)), tint.map((v) => v * 1.6 + 0.05), (1 - go) * 0.95 * M4.call * smooth(0, 0.12, go));
+      }
+    }
+    if (M4.talk > 0.01) extra.bubbles.forEach((p, k) => {
+      const [x, y] = [[-2.5, 3.1], [2.75, 0.5], [-2.7, -2.5]][k], now = smooth(0, 0.18, t / 2.2 % 1);
+      const big = calm ? 1 : k === word ? lerp(0.86, 1.12, now) : k === (word + 2) % 3 ? lerp(1.12, 0.86, now) : 0.86;
+      add(p, chain(body, move(x * M4.talk, lerp(VIEW_Y, y, M4.talk) + sin(T * 1.2 + k * 2) * 0.07, 1.5 * M4.talk), rotZ([0.06, -0.05, 0.04][k]), size(big * M4.talk)));
+    });
+    if (extra.label) add(extra.label, mul(body, rotY(Math.PI)));
+    if (extra.paper) add(extra.paper, chain(body, move(0, TOP + 1.55, -0.28), rotX(-0.06)));
+    if (extra.seal) add(extra.seal, chain(body, move(1.45, -2.55, DEEP + 0.05), rotZ(-0.2)));
 
     targets = [];
+    const ahead = mul(body, move(0, 0, spread * 2.2));
     const flat = (M, x, y, z, hw, hh) => [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([a, b]) => {
       const m = mul(VP, mul(M, move(x + a, y + b, z))), k = m[15];
       return [(m[12] / k * 0.5 + 0.5) * w, (0.5 - m[13] / k * 0.5) * h];
     });
-    targets.push({ id: 'a', q: flat(body, ...A, 0.55, 0.32, 0.32) }, { id: 'b', q: flat(body, ...B, 0.55, 0.32, 0.32) },
-      { id: 'left', q: flat(body, PAD[0] - 0.35, PAD[1], 0.55, 0.32, 0.5) }, { id: 'right', q: flat(body, PAD[0] + 0.35, PAD[1], 0.55, 0.32, 0.5) },
-      { id: 'screen', q: flat(body, 0, VIEW_Y, DEEP, VIEW[0] / 2, VIEW[1] / 2) }, { id: '', q: flat(body, 0, 0, DEEP, W / 2, H / 2) });
+    targets.push({ id: 'a', q: flat(ahead, ...A, 0.55, 0.32, 0.32) }, { id: 'b', q: flat(ahead, ...B, 0.55, 0.32, 0.32) },
+      { id: 'left', q: flat(ahead, PAD[0] - 0.35, PAD[1], 0.55, 0.32, 0.5) }, { id: 'right', q: flat(ahead, PAD[0] + 0.35, PAD[1], 0.55, 0.32, 0.5) },
+      { id: 'screen', q: flat(ahead, 0, VIEW_Y, DEEP, VIEW[0] / 2, VIEW[1] / 2) }, { id: '', q: flat(body, 0, 0, DEEP, W / 2, H / 2) });
     for (let k = fan.length - 1; k >= 0; k--) {
       const c = fan[k], q = c.step === i ? 1 - smooth(0, 0.5, f) : c.step === i + 1 ? smooth(0.45, 1, f) : 0;
-      const M = mul(world, cartPlace(k, q));
+      const M = cartPlace(k, q, world, mul(body, move(0, 0.75, 0)), broken);
       for (const p of c.pieces) add(p, M);
       targets.push({ id: 'cart' + k, q: flat(M, 0, 0, 0.12, 0.86, 1) });
     }
@@ -690,6 +911,7 @@
     gl.useProgram(shade.p);
     gl.uniformMatrix4fv(shade.u.uL, false, LIGHT);
     for (const { p, M } of list) {
+      if (p.lamp || p.tinted || p.wave) continue;
       gl.uniformMatrix4fv(shade.u.uM, false, M);
       gl.bindVertexArray(p.vao);
       gl.drawArrays(gl.TRIANGLES, 0, p.count);
@@ -729,9 +951,11 @@
       gl.uniform1i(u.uTex, 0); gl.uniform1i(u.uShadow, 1);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, shadowTex);
       gl.activeTexture(gl.TEXTURE0);
-      for (const { p, M } of list) {
+      for (const { p, M, col, alpha } of [...list, ...late]) {
+        gl.depthMask(alpha === 1);
+        gl.uniform1f(u.uAlpha, alpha);
         gl.uniformMatrix4fv(u.uM, false, seen(M));
-        gl.uniform3fv(u.uCol, p.lamp ? tint.map((v) => v * 3 + 0.2) : p.col);
+        gl.uniform3fv(u.uCol, p.lamp ? tint.map((v) => v * 3 + 0.2) : col);
         gl.uniform1f(u.uRough, p.rough);
         gl.uniform1i(u.uLit, p.lit ? 1 : 0);
         gl.uniform4fv(u.uBox, p.box || [0, 0, 0, 0]);
@@ -739,6 +963,7 @@
         gl.bindVertexArray(p.vao);
         gl.drawArrays(gl.TRIANGLES, 0, p.count);
       }
+      gl.depthMask(true);
       if (flip) gl.clear(gl.DEPTH_BUFFER_BIT);
     }
 
