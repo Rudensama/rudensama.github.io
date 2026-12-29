@@ -98,6 +98,11 @@
     pointer-events: auto;
   }
 
+  /* the console shows the pictures */
+  .cv.on section img {
+    display: none;
+  }
+
   .cv.on section {
     display: flex;
     align-items: center;
@@ -143,11 +148,6 @@
     border-radius: 20px;
     background: var(--panel);
     gap: 10px;
-  }
-
-  /* the picture would cover the console on a phone */
-  .cv.on section img {
-    display: none;
   }
 
   .cv h1 {
