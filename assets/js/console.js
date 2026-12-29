@@ -610,12 +610,12 @@
   function frame(ms) {
     asked = 0;
     if (!canvas.clientWidth) return; // hidden on a phone
-    const t = ms / 1000, dt = min(0.04, t - before || 0.016), calm = still.matches;
+    const t = ms / 1000, past = min(0.25, t - before || 0.016), dt = min(0.04, past), calm = still.matches;
     before = t;
     born = born || t;
 
     const goal = where();
-    step = calm ? goal : lerp(step, goal, 1 - exp(-dt * 6));
+    step = calm ? goal : lerp(step, goal, 1 - exp(-past * 6));
     if (abs(step - goal) < 0.001) step = goal;
     if (!drag) { const k = exp(-dt * 2.4); turnBy.x *= k; turnBy.y *= k; }
     const ease = calm ? 0 : dt * 4;
