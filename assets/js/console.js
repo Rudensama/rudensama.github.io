@@ -1,10 +1,12 @@
-// cv.html: a game console drawn in 3D. Scrolling changes the cartridge, one for each section.
+// The 3D game console on every page. Each element with data-cart="..." is one step of the page,
+// and scrolling to it puts that cartridge in the console. The cartridges are listed in CARTS.
 // No library: the shapes are made here, and drawn with WebGL.
 (() => {
   const canvas = document.getElementById('stage');
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
-  if (!gl) return; // the page still reads as a plain CV
+  if (!gl) return; // the page still works as plain text
 
+  const now = () => performance.now() / 1000;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const TAU = Math.PI * 2;
   const { sin, cos, min, max, abs, exp } = Math;
@@ -20,36 +22,75 @@
   const INK = hex('--ink'), BG = hex('--bg'), DIM = hex('--dim');
   const FONT = '"Funnel Display","Funnel Sans",system-ui,sans-serif';
 
-  /* ---------- the cartridges, in the order of the sections ---------- */
+  /* ---------- the cartridges ---------- */
 
   const load = (src) => { const img = new Image(); img.src = src; img.onload = () => refresh(); return img; };
   const art = {
-    float: load('assets/img/make-me-float-icon.webp'),
-    tas: load('assets/img/tas-app-icon.svg'),
-    hexa: load('assets/img/hexapress-icon.webp'),
-    clock: load('assets/img/clock-repair-shop-icon.webp'),
-    nomadic: load('assets/img/mr-nomadic-logo.svg'),
+    float: () => load('assets/img/make-me-float-icon.webp'),
+    tas: () => load('assets/img/tas-app-icon.svg'),
+    hexa: () => load('assets/img/hexapress-icon.webp'),
+    clock: () => load('assets/img/clock-repair-shop-icon.webp'),
+    nomadic: () => load('assets/img/mr-nomadic-logo.svg'),
   };
   const shots = {
-    float: load('assets/img/make-me-float.webp'),
-    tas: load('assets/img/tas-pos-screen.webp'),
-    clock: load('assets/img/clock-repair-shop.webp'),
-    nomadic: load('assets/img/mr-nomadic-site.webp'),
+    float: () => load('assets/img/make-me-float.webp'),
+    tas: () => load('assets/img/tas-pos-screen.webp'),
+    office: () => load('assets/img/tas-office.webp'),
+    site: () => load('assets/img/tas-site.webp'),
+    clock: () => load('assets/img/clock-repair-shop.webp'),
+    nomadic: () => load('assets/img/mr-nomadic-site.webp'),
   };
   const HELLO = ['Сайн уу', 'Hello', 'こんにちは'];
-  const carts = [
-    { color: hex('--hex'), text: ['rudensama'] },
-    { color: INK, text: ['Black', 'Candy'] },
-    { color: hex('--mmf'), img: art.float, shot: shots.float },
-    { color: hex('--tas'), img: art.tas, shot: shots.tas },
-    { color: hex('--hex'), img: art.hexa, back: '#f4ecd8' },
-    { color: hex('--clk'), img: art.clock, shot: shots.clock },
-    { color: hex('--nom'), img: art.nomadic, shot: shots.nomadic, whole: true, back: '#1b2125' },
-    { color: DIM, text: ['Unreal', 'Unity', 'Godot'], many: true },
-    { color: hex('--mmf'), text: HELLO, one: true, many: true },
-    { color: hex('--hex'), text: ['play'], game: true },
-  ];
-  const BRIGHT = ['--mmf', '--hex', '--tas', '--nom', '--clk'].map(hex);
+  const [MMF, TAS, HEX, NOM, CLK] = ['--mmf', '--tas', '--hex', '--nom', '--clk'].map(hex);
+  const BRIGHT = [MMF, HEX, TAS, NOM, CLK];
+
+  // img: picture on the label. shot: picture on the screen. text: words, when there is no picture.
+  // tag: small word on the label. note: small line on the screen. home: its place on the home page.
+  const CARTS = {
+    name: { color: HEX },
+    'black-candy': { color: INK, text: ['Black', 'Candy'], home: 'black-candy' },
+    float: { color: MMF, img: 'float', shot: 'float', home: 'noodel-games' },
+    tas: { color: TAS, img: 'tas', shot: 'tas', home: 'tas-pos' },
+    hexa: { color: HEX, img: 'hexa', back: '#f4ecd8', home: 'hexapress' },
+    clock: { color: CLK, img: 'clock', shot: 'clock', home: 'clock-repair-shop' },
+    nomadic: { color: NOM, img: 'nomadic', shot: 'nomadic', whole: true, back: '#1b2125', home: 'mr-nomadic' },
+    engines: { color: DIM, text: ['Unreal', 'Unity', 'Godot'], many: true, home: 'tools' },
+    languages: { color: MMF, text: HELLO, one: true, many: true, home: 'languages' },
+    play: { color: HEX, text: ['play'], game: true, home: 'contact' },
+    office: { color: TAS, img: 'tas', tag: 'office', shot: 'office' },
+    'tas-site': { color: TAS, img: 'tas', tag: 'website', shot: 'site' },
+    'tas-mobile': { color: TAS, img: 'tas', tag: 'mobile', note: 'mobile app' },
+    'tas-admin': { color: TAS, img: 'tas', tag: 'admin', note: 'admin panel' },
+    steam: { color: NOM, text: ['Steam', '+ LAN'], note: 'multiplayer template' },
+    core: { color: CLK, text: ['Mobile', 'Core'], note: 'template' },
+    bannerfall: { color: HEX, text: ['Bannerfall'], note: 'prototype' },
+    'last-line': { color: DIM, text: ['Last', 'Line'], note: 'cancelled' },
+    subscrub: { color: DIM, text: ['SubScrub'], note: 'cancelled' },
+    chainfall: { color: DIM, text: ['Chainfall', 'Heroes'], note: 'cancelled' },
+    kana: { color: DIM, text: ['The Kana', 'Post'], note: 'cancelled' },
+    bug: { color: CLK, text: ['bugs'] },
+    privacy: { color: NOM, text: ['privacy'] },
+    terms: { color: TAS, text: ['terms'] },
+    copyright: { color: MMF, text: ['copyright'] },
+  };
+
+  const spotsOnPage = [...document.querySelectorAll('[data-cart]')];
+  const steps = spotsOnPage.map((el) => CARTS[el.dataset.cart]);
+  if (!steps.length || steps.includes(undefined)) return;
+  const END = steps.length - 1;
+  const page = document.body.classList;
+  const LIST = page.contains('list'), READ = page.contains('read');
+
+  // The cartridges behind the console: those of the home page and of this page. The work page has enough of its own.
+  steps.forEach((c, i) => { c.step = i; });
+  const homeCarts = Object.values(CARTS).filter((c) => c.home);
+  const carts = steps.filter((c) => c !== CARTS.name);
+  const fan = carts.length > 9 ? carts : [...homeCarts, ...carts.filter((c) => !c.home)];
+  for (const c of new Set([...fan, ...steps])) {
+    if (c.img) c.img = art[c.img] = typeof art[c.img] === 'function' ? art[c.img]() : art[c.img];
+    if (c.shot && c.step !== undefined) c.shot = shots[c.shot]();
+  }
+  if (steps.includes(CARTS.play) && typeof art.float === 'function') art.float = art.float();
 
   /* ---------- shapes ---------- */
 
@@ -239,9 +280,12 @@
   }
   const refresh = () => { repaint.forEach((f) => f()); shown = ''; wake(); };
   const ready = (img) => img.complete && img.naturalWidth;
-  const lines = (g, list, x, y, size, gap, color) => {
+  // Lines of text in the middle of x, y. With `room`, long words get smaller to fit.
+  const lines = (g, list, x, y, size, gap, color, room = 0) => {
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     g.font = `700 ${size}px ${FONT}`;
+    const widest = max(...list.map((t) => g.measureText(t).width));
+    if (room && widest > room) { gap *= room / widest; size *= room / widest; g.font = `700 ${size}px ${FONT}`; }
     list.forEach((t, i) => {
       g.fillStyle = Array.isArray(color) ? color[i % color.length] : color;
       g.fillText(t, x, y + (i - (list.length - 1) / 2) * gap + size * 0.35);
@@ -307,12 +351,16 @@
   const knobB = piece(cap, linear(hex('--mmf')), { rough: 0.1, tex: letter('B', '#7d5a00'), box: [0, 0, 0.17, 0.17] });
   const lampOn = piece(round(0.035, DEEP - 0.04, DEEP - 0.004, 0.003, 0, 0), [1, 1, 1], { lamp: true });
 
-  carts.slice(1).forEach((c) => {
+  fan.forEach((c) => {
     const label = picture(512, 512, (g, w, h) => {
       g.beginPath(); g.roundRect(0, 0, w, h, 44); g.clip();
       g.fillStyle = (c.img && c.back) || BG; g.fillRect(0, 0, w, h);
-      if (c.img) { if (ready(c.img)) g.drawImage(c.img, 0, 0, w, h); }
-      else lines(g, c.text, w / 2, h / 2, c.many ? (c.one ? 88 : 116) : 150, c.many ? 136 : 160, c.many ? BRIGHT : c.color);
+      if (c.img && c.tag) {
+        g.fillStyle = '#2c2358'; g.fillRect(0, 0, w, h);
+        if (ready(c.img)) g.drawImage(c.img, 106, 40, 300, 300);
+        lines(g, [c.tag], w / 2, 420, 100, 0, INK, 440);
+      } else if (c.img) { if (ready(c.img)) g.drawImage(c.img, 0, 0, w, h); }
+      else lines(g, c.text, w / 2, h / 2, c.many ? (c.one ? 88 : 116) : 150, c.many ? 136 : 160, c.many ? BRIGHT : c.color, 440);
     }).tex;
     const col = linear(c.color);
     c.pieces = [
@@ -324,9 +372,10 @@
   /* ---------- what the screen shows ---------- */
 
   const UNIT = 4, COLS = 60, ROWS = 40; // a small, old kind of screen: 240 by 160 dots
-  let current = 0, word = 0;
+  let current = 0, word = 0, holding = false;
+  const game = { on: false, over: false, y: 18, v: 0, t: 0, score: 0, walls: [] };
   const screen = picture(COLS * UNIT, ROWS * UNIT, (g) => {
-    const c = carts[current];
+    const c = steps[current];
     g.scale(UNIT, UNIT);
     g.fillStyle = c.back || '#17181c';
     g.imageSmoothingQuality = 'high';
@@ -337,15 +386,21 @@
       // fill the screen and cut what is too wide, or show the whole picture
       const k = (c.whole ? min : max)(COLS / c.shot.naturalWidth, ROWS / c.shot.naturalHeight), w = c.shot.naturalWidth * k, h = c.shot.naturalHeight * k;
       g.drawImage(c.shot, (COLS - w) / 2, (ROWS - h) / 2, w, h);
+    } else if (c.img && c.note) {
+      if (ready(c.img)) g.drawImage(c.img, (COLS - 20) / 2, 5, 20, 20);
+      lines(g, [c.note], COLS / 2, 31.5, 6, 0, INK, 52);
     } else if (c.img) {
       if (ready(c.img)) g.drawImage(c.img, (COLS - 32) / 2, (ROWS - 32) / 2, 32, 32);
-    } else if (current === 0) {
+    } else if (!c.text) {
       // the name, each letter in its own colour
       g.font = `700 10px ${FONT}`; g.textAlign = 'left';
-      const name = c.text[0]; let x = (COLS - g.measureText(name).width) / 2;
+      const name = 'rudensama'; let x = (COLS - g.measureText(name).width) / 2;
       [...name].forEach((ch, k) => { g.fillStyle = BRIGHT[k % 4]; g.fillText(ch, x, 22); x += g.measureText(ch).width; });
     } else if (c.one) lines(g, [c.text[word]], COLS / 2, ROWS / 2, word === 2 ? 9 : 12, 0, BRIGHT[word]);
-    else lines(g, c.text, COLS / 2, ROWS / 2, c.many ? 9 : 12, c.many ? 10 : 12.5, c.many ? BRIGHT : c.color);
+    else {
+      lines(g, c.text, COLS / 2, ROWS / 2 - (c.note ? 3.5 : 0), c.many ? 9 : 12, c.many ? 10 : 12, c.many ? BRIGHT : c.color, 50);
+      if (c.note) lines(g, [c.note], COLS / 2, 33.5, 4.6, 0, INK, 52);
+    }
   });
   gl.bindTexture(gl.TEXTURE_2D, screen.tex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
@@ -354,17 +409,15 @@
   let shown = '';
   function show(i, t) {
     current = i;
-    word = carts[i].one ? Math.floor(t / 2.2) % HELLO.length : 0;
+    word = steps[i].one ? Math.floor(t / 2.2) % HELLO.length : 0;
     const id = `${i}/${word}`;
-    if (id === shown && !carts[i].game) return;
+    if (id === shown && !steps[i].game) return;
     shown = id;
     screen.paint();
   }
 
   /* ---------- the small game: hold to float, let go to fall ---------- */
 
-  const game = { on: false, over: false, y: 18, v: 0, t: 0, score: 0, walls: [] };
-  let holding = false;
   function startGame() { Object.assign(game, { on: true, over: false, y: 18, v: 0, t: 0, score: 0, walls: [] }); }
   function playGame(dt) {
     if (!game.on) return;
@@ -422,32 +475,37 @@
 
   /* ---------- scroll, drag, press ---------- */
 
-  const sections = [...document.querySelectorAll('.cv main > section')];
-  const END = sections.length - 1;
-  document.body.classList.add('on');
-  document.querySelector('.hint').hidden = false;
-  const playButton = document.getElementById('play');
-  playButton.hidden = false;
+  page.add('on');
+  const hint = document.querySelector('.hint'), playButton = document.getElementById('play');
+  if (hint) hint.hidden = false;
+  if (playButton) playButton.hidden = false;
 
-  const now = () => performance.now() / 1000;
   const wide = () => innerWidth > 760;
-  const spots = () => sections.map((s) => {
-    const box = s.getBoundingClientRect();
-    return wide() ? box.top + box.height / 2 - innerHeight / 2 : box.bottom - innerHeight;
-  });
+  // On a phone, a list page has the console in the top part of the screen and scrolls under it
+  const band = () => canvas.clientHeight;
+  const spots = () => {
+    const left = document.documentElement.scrollHeight - innerHeight - scrollY;
+    return spotsOnPage.map((el, i) => {
+      const box = el.getBoundingClientRect();
+      let at = box.bottom - innerHeight;
+      if (wide()) at = box.top + box.height / 2 - innerHeight / 2;
+      else if (LIST) at = box.top + min(box.height / 2, 130) - band() - min(150, (innerHeight - band()) * 0.36);
+      return i === END ? min(at, left) : at; // the last one is always reached
+    });
+  };
   // Which section is on screen, as a number with a fraction
   const where = () => {
+    if (END === 0 || scrollY < 2) return 0;
     const at = spots();
-    if (scrollY < 2) return 0;
     let i = 0;
     while (i < END && at[i + 1] <= 1) i++;
     if (i === END) return i;
     const start = i === 0 ? min(at[0], -scrollY) : at[i];
-    return i + smooth(0.15, 0.85, -start / (at[i + 1] - start));
+    return i + smooth(0.15, 0.85, -start / max(1, at[i + 1] - start));
   };
-  const goTo = (i) => {
+  const goTo = (i, jump) => {
     i = max(0, min(END, i));
-    scrollTo({ top: i === 0 ? 0 : scrollY + spots()[i], behavior: still.matches ? 'auto' : 'smooth' });
+    scrollTo({ top: i === 0 ? 0 : scrollY + spots()[i], behavior: jump || still.matches ? 'instant' : 'smooth' });
   };
 
   const turnBy = { x: 0, y: 0 }, lean = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -465,7 +523,7 @@
     }
     return true;
   });
-  const atEnd = () => where() > END - 0.05;
+  const playing = () => { const at = where(), i = Math.round(at); return !!steps[i].game && abs(at - i) < 0.05; };
   const hold = (on) => {
     if (on && !game.on && now() - hitAt > (game.over ? 0.5 : 0)) startGame();
     holding = on; wake();
@@ -474,7 +532,7 @@
   canvas.addEventListener('pointerdown', (e) => {
     const t = hit(e.clientX, e.clientY);
     down = t ? t.id : '';
-    if ((down === 'a' || down === 'screen') && atEnd()) { hold(true); press.a = 1; canvas.setPointerCapture(e.pointerId); return; }
+    if ((down === 'a' || down === 'screen') && playing()) { hold(true); press.a = 1; canvas.setPointerCapture(e.pointerId); return; }
     if (down in press) press[down] = 1;
     drag = { x: e.clientX, y: e.clientY, far: 0 };
     canvas.setPointerCapture(e.pointerId);
@@ -491,14 +549,18 @@
       drag.far += abs(dx) + abs(dy);
       turnBy.x += dx * 0.008; turnBy.y = max(-0.5, min(0.9, turnBy.y + dy * 0.006));
       drag.x = e.clientX; drag.y = e.clientY;
-    } else canvas.classList.toggle('part', !!t && (t.id !== 'screen' || atEnd()));
+    } else canvas.classList.toggle('part', !!t && (t.id !== 'screen' || playing()));
     wake();
   });
   const drop = (e) => {
     if (drag && drag.far < 6 && e.type === 'pointerup' && down) {
       if (down === 'left' || down === 'b') goTo(Math.round(where()) - 1);
       else if (down === 'right' || down === 'a') goTo(Math.round(where()) + 1);
-      else if (down.startsWith('cart')) goTo(+down.slice(4));
+      else if (down.startsWith('cart')) {
+        const c = fan[+down.slice(4)];
+        if (c.step !== undefined) goTo(c.step);
+        else location.href = 'index.html#' + c.home;
+      }
     }
     drag = null; down = ''; holding = false;
     for (const k in press) press[k] = 0;
@@ -516,37 +578,38 @@
     }
     if (on || holding) { hold(on); press.a = on ? 1 : 0; }
   };
-  for (const t of ['pointerdown', 'keydown']) playButton.addEventListener(t, button(true));
-  for (const t of ['pointerup', 'pointercancel', 'pointerleave', 'keyup', 'blur']) playButton.addEventListener(t, button(false));
-  playButton.addEventListener('contextmenu', (e) => e.preventDefault());
+  if (playButton) for (const t of ['pointerdown', 'keydown']) playButton.addEventListener(t, button(true));
+  if (playButton) for (const t of ['pointerup', 'pointercancel', 'pointerleave', 'keyup', 'blur']) playButton.addEventListener(t, button(false));
+  playButton?.addEventListener('contextmenu', (e) => e.preventDefault());
 
   /* ---------- each frame ---------- */
 
   const TAN = Math.tan(0.26), FLOOR = -4.72;
-  const between = (list, s) => { const i = min(list.length - 2, Math.floor(s)); return lerp(list[i], list[i + 1], s - i); };
-  const tints = carts.map((c) => linear(c.color));
+  const between = (list, s) => { if (list.length < 2) return list[0]; const i = min(list.length - 2, Math.floor(s)); return lerp(list[i], list[i + 1], s - i); };
+  const tints = steps.map((c) => linear(c.color));
   let step = where(), before = 0, asked = 0, hitAt = -9, seated = -1, born = 0, boxes = [];
-  const measure = () => { boxes = sections.map((s) => s.firstElementChild.offsetHeight + 12); };
+  const measure = () => { boxes = spotsOnPage.map((s) => s.firstElementChild.offsetHeight + 12); };
   measure();
 
   // On a phone the console fits between the menu and the text box of each step
   const phoneSpace = (w, h) => {
-    const top = 66, bottom = innerHeight - between(boxes, step), room = max(120, bottom - top);
-    return { x: 0, y: 1 - (top + room / 2) / h * 2, w, h: min(room, h * 0.5) };
+    const top = LIST ? 56 : 66, bottom = LIST ? h - 14 : innerHeight - between(boxes, step), room = max(120, bottom - top);
+    return { x: 0, y: 1 - (top + room / 2) / h * 2, w, h: LIST ? room : min(room, h * 0.5) };
   };
 
   // Where a cartridge is: 0 waits in the fan, 0.5 hangs over the console, 1 is in the slot
   function cartPlace(i, q) {
-    const n = END, a = -(i - (n + 1) / 2) * 0.216, r = 4.75;
-    const fan = [-sin(a) * r, -1.42 + cos(a) * r, -0.75 - (n - i) * 0.17, a];
+    const n = fan.length, a = -(i - (n - 1) / 2) * min(0.216, 1.73 / (n - 1)), r = 4.75;
+    const rest = [-sin(a) * r, -1.42 + cos(a) * r, -0.75 - (n - i) * min(0.17, 1.9 / n), a];
     const above = [0, TOP + 0.5, 0, 0], slot = [0, TOP - 0.75 + 0.42, 0, 0];
-    const p = q < 0.55 ? mixAll(fan, above, smooth(0, 0.55, q)) : mixAll(above, slot, smooth(0.55, 1, q) ** 1.6);
+    const p = q < 0.55 ? mixAll(rest, above, smooth(0, 0.55, q)) : mixAll(above, slot, smooth(0.55, 1, q) ** 1.6);
     if (q < 0.55) p[1] += sin(smooth(0, 0.55, q) * Math.PI) * 0.7;
     return mul(move(p[0], p[1], p[2]), rotZ(p[3]));
   }
 
   function frame(ms) {
     asked = 0;
+    if (!canvas.clientWidth) return; // hidden on a phone
     const t = ms / 1000, dt = min(0.04, t - before || 0.016), calm = still.matches;
     before = t;
     born = born || t;
@@ -559,15 +622,15 @@
     lean.x += (lean.tx - lean.x) * ease; lean.y += (lean.ty - lean.y) * ease;
 
     // Between two steps the screen goes dark, and one cartridge takes the place of the other
-    const i = min(END - 1, Math.floor(step)), f = step - i;
+    const i = max(0, min(END - 1, Math.floor(step))), f = step - i, j = min(END, i + 1);
     const start = calm ? 1 : smooth(0.2, 0.9, t - born);
     const power = start * (1 - smooth(0.04, 0.26, f) * (1 - smooth(0.8, 0.97, f)));
-    const inSlot = f < 0.06 ? i : f > 0.94 ? i + 1 : -1;
+    const inSlot = f < 0.06 ? i : f > 0.94 ? j : -1;
     if (inSlot !== seated) { if (inSlot > 0 && seated === -1) hitAt = t; seated = inSlot; }
-    if (step < END - 0.1 && (game.on || game.over)) Object.assign(game, { on: false, over: false, walls: [] });
+    if ((game.on || game.over) && !steps[Math.round(step)].game) Object.assign(game, { on: false, over: false, walls: [] });
     playGame(dt);
-    show(f < 0.5 ? i : i + 1, t);
-    const tint = mixAll(tints[i], tints[i + 1], smooth(0.3, 0.7, f));
+    show(f < 0.5 ? i : j, t);
+    const tint = mixAll(tints[i], tints[j], smooth(0.3, 0.7, f));
     const kick = calm ? 0 : exp(-(t - hitAt) * 7) * sin((t - hitAt) * 26) * 0.05;
 
     const w = canvas.clientWidth, h = canvas.clientHeight, dpr = min(devicePixelRatio || 1, 2);
@@ -575,7 +638,7 @@
 
     // The free part of the screen: right side when wide, above the text on a phone
     const span = min(w, 1320);
-    const free = wide() ? { x: (w + span * 0.40) / 2 / w * 2 - 1, y: 0.07 * smooth(END - 1, END, step), w: span * 0.58, h: h * 0.84 } : phoneSpace(w, h);
+    const free = wide() ? { x: (w + span * (READ ? 0.52 : 0.40)) / 2 / w * 2 - 1, y: END ? 0.07 * smooth(END - 1, END, step) : 0, w: span * (READ ? 0.44 : 0.58), h: h * 0.84 } : phoneSpace(w, h);
     const close = smooth(0, 1, step) * (wide() ? 0.35 : 0.2);
     const dist = max((4.5 - close) / (TAN * free.w / h), (5.0 - close * 0.6) / (TAN * free.h / h));
 
@@ -585,9 +648,10 @@
     const VP = mul(P, mul(move(0, 0, -dist), mul(rotX(tilt), move(0, 0.05, 0))));
     const eye = [0, sin(tilt) * dist - 0.05, cos(tilt) * dist];
 
-    const sway = calm ? 0 : sin(t * 0.7) * 0.03;
+    const quiet = calm || READ;
+    const sway = quiet ? 0 : sin(t * 0.7) * 0.03;
     const yaw = lerp(-0.42, sin(step * 1.9) * 0.16 - 0.24, smooth(0, 1, step)) + sway + turnBy.x + lean.x * 0.4;
-    const world = mul(move(0, (calm ? 0 : sin(t * 1.1) * 0.05) - kick, 0), mul(rotY(yaw), rotX(turnBy.y + lean.y * 0.2)));
+    const world = mul(move(0, (quiet ? 0 : sin(t * 1.1) * 0.05) - kick, 0), mul(rotY(yaw), rotX(turnBy.y + lean.y * 0.2)));
     const body = mul(world, move(0, -0.75, 0));
 
     const list = [];
@@ -610,10 +674,10 @@
     targets.push({ id: 'a', q: flat(body, ...A, 0.55, 0.32, 0.32) }, { id: 'b', q: flat(body, ...B, 0.55, 0.32, 0.32) },
       { id: 'left', q: flat(body, PAD[0] - 0.35, PAD[1], 0.55, 0.32, 0.5) }, { id: 'right', q: flat(body, PAD[0] + 0.35, PAD[1], 0.55, 0.32, 0.5) },
       { id: 'screen', q: flat(body, 0, VIEW_Y, DEEP, VIEW[0] / 2, VIEW[1] / 2) }, { id: '', q: flat(body, 0, 0, DEEP, W / 2, H / 2) });
-    for (let k = END; k > 0; k--) {
-      const q = k === i ? 1 - smooth(0, 0.5, f) : k === i + 1 ? smooth(0.45, 1, f) : 0;
+    for (let k = fan.length - 1; k >= 0; k--) {
+      const c = fan[k], q = c.step === i ? 1 - smooth(0, 0.5, f) : c.step === i + 1 ? smooth(0.45, 1, f) : 0;
       const M = mul(world, cartPlace(k, q));
-      for (const p of carts[k].pieces) add(p, M);
+      for (const p of c.pieces) add(p, M);
       targets.push({ id: 'cart' + k, q: flat(M, 0, 0, 0.12, 0.86, 1) });
     }
 
@@ -678,7 +742,9 @@
       if (flip) gl.clear(gl.DEPTH_BUFFER_BIT);
     }
 
-    if (!calm || game.on) wake();
+    // Pages to read stand still when nothing happens
+    const settled = READ && !drag && t - born > 2 && abs(turnBy.x) + abs(turnBy.y) < 0.001 && abs(lean.tx - lean.x) + abs(lean.ty - lean.y) < 0.004;
+    if ((!calm && !settled) || game.on) wake();
   }
   const empty = gl.createVertexArray();
   function wake() { if (!asked && !document.hidden) asked = requestAnimationFrame(frame); }
@@ -687,7 +753,15 @@
   addEventListener('resize', () => { measure(); wake(); });
   document.addEventListener('visibilitychange', wake);
   still.addEventListener('change', wake);
-  canvas.addEventListener('webglcontextlost', () => document.body.classList.remove('on'));
+  canvas.addEventListener('webglcontextlost', () => page.remove('on'));
   if (document.fonts) document.fonts.load('700 40px "Funnel Display"').then(() => { measure(); refresh(); }).catch(() => {});
+
+  // A link such as index.html#hexapress goes to that step
+  const follow = (jump) => {
+    const i = spotsOnPage.findIndex((el) => el.id && '#' + el.id === location.hash);
+    if (i >= 0) { goTo(i, jump); if (jump) step = where(); }
+  };
+  addEventListener('load', () => { measure(); follow(true); wake(); });
+  addEventListener('hashchange', () => follow(false));
   wake();
 })();

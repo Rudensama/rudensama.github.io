@@ -12,7 +12,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700&amp;family=Funnel+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
-<body>
+<body class="stage read">
+<canvas id="stage" aria-hidden="true"></canvas>
 <div class="wrap">
 
   <header>
@@ -20,12 +21,11 @@
     <nav aria-label="Main">
       <a href="work.html">work</a>
       <a href="about.html">about</a>
-      <a href="cv.html">cv</a>
       <a href="contact.html">contact</a>
     </nav>
   </header>
 
-  <main>
+  <main data-cart="terms">
     <div class="panel top">
       <h1>Terms of Service</h1>
       <p class="meta">Last updated: 2026-05-25</p>
@@ -145,5 +145,6 @@
 
 </div>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/console.js"></script>
 </body>
 </html>
