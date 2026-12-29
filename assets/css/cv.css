@@ -1,5 +1,5 @@
-/* cv.html: the watch sits still behind the page, and the text scrolls over it */
-#watch {
+/* cv.html: the 3D console stays behind the page, and the text scrolls over it */
+#stage {
   display: none;
 }
 
@@ -54,7 +54,7 @@
   color: var(--ink);
 }
 
-.cv #wind {
+.cv #play {
   margin-top: 10px;
   border: 0;
   font: 600 18px/1 'Funnel Sans',sans-serif;
@@ -65,12 +65,12 @@
   -webkit-touch-callout: none;
 }
 
-.cv #wind:active {
+.cv #play:active {
   transform: translateY(2px);
 }
 
 @media screen {
-  .cv.on #watch {
+  .cv.on #stage {
     display: block;
     position: fixed;
     inset: 0;
@@ -81,11 +81,11 @@
     cursor: grab;
   }
 
-  .cv.on #watch.part {
+  .cv.on #stage.part {
     cursor: pointer;
   }
 
-  .cv.on #watch.drag {
+  .cv.on #stage.drag {
     cursor: grabbing;
   }
 
@@ -145,7 +145,7 @@
     gap: 10px;
   }
 
-  /* the picture would cover the watch on a phone */
+  /* the picture would cover the console on a phone */
   .cv.on section img {
     display: none;
   }
