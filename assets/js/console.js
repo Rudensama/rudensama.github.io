@@ -26,6 +26,7 @@
 
   const load = (src) => { const img = new Image(); img.src = src; img.onload = () => refresh(); return img; };
   const art = {
+    candy: () => load('assets/img/black-candy-logo.webp'),
     float: () => load('assets/img/make-me-float-icon.webp'),
     tas: () => load('assets/img/tas-app-icon.svg'),
     hexa: () => load('assets/img/hexapress-icon.webp'),
@@ -45,10 +46,10 @@
   const BRIGHT = [MMF, HEX, TAS, NOM, CLK];
 
   // img: picture on the label. shot: picture on the screen. text: words, when there is no picture.
-  // tag: small word on the label. note: small line on the screen. home: its place on the home page.
+  // logo: the picture is a wide logo, shown whole. tag: small word on the label. note: small line on the screen. home: its place on the home page.
   const CARTS = {
     name: { color: HEX },
-    'black-candy': { color: INK, text: ['Black', 'Candy'], home: 'black-candy' },
+    'black-candy': { color: INK, img: 'candy', logo: true, back: '#231f20', home: 'black-candy' },
     float: { color: MMF, img: 'float', shot: 'float', home: 'noodel-games' },
     tas: { color: TAS, img: 'tas', shot: 'tas', home: 'tas-pos' },
     hexa: { color: HEX, img: 'hexa', back: '#f4ecd8', home: 'hexapress' },
@@ -290,6 +291,12 @@
   }
   const refresh = () => { repaint.forEach((f) => f()); shown = ''; wake(); };
   const ready = (img) => img.complete && img.naturalWidth;
+  // A wide logo in the middle, `part` of the full width
+  const logo = (g, img, w, h, part) => {
+    if (!ready(img)) return;
+    const high = w * part * img.naturalHeight / img.naturalWidth;
+    g.drawImage(img, w * (1 - part) / 2, (h - high) / 2, w * part, high);
+  };
   // Lines of text in the middle of x, y. With `room`, long words get smaller to fit.
   const lines = (g, list, x, y, size, gap, color, room = 0) => {
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
@@ -481,7 +488,8 @@
     const label = picture(512, 512, (g, w, h) => {
       g.beginPath(); g.roundRect(0, 0, w, h, 44); g.clip();
       g.fillStyle = (c.img && c.back) || BG; g.fillRect(0, 0, w, h);
-      if (c.img && c.tag) {
+      if (c.logo) logo(g, c.img, w, h, 0.82);
+      else if (c.img && c.tag) {
         g.fillStyle = '#2c2358'; g.fillRect(0, 0, w, h);
         if (ready(c.img)) g.drawImage(c.img, 106, 40, 300, 300);
         lines(g, [c.tag], w / 2, 420, 100, 0, INK, 440);
@@ -506,7 +514,8 @@
     g.imageSmoothingQuality = 'high';
     g.fillRect(0, 0, COLS, ROWS);
     if (c.game) return drawGame(g);
-    if (c.shot) {
+    if (c.logo) logo(g, c.img, COLS, ROWS, 0.76);
+    else if (c.shot) {
       if (!ready(c.shot)) return;
       // fill the screen and cut what is too wide, or show the whole picture
       const k = (c.whole ? min : max)(COLS / c.shot.naturalWidth, ROWS / c.shot.naturalHeight), w = c.shot.naturalWidth * k, h = c.shot.naturalHeight * k;
@@ -867,7 +876,7 @@
     if (M4.job > 0.01) for (const k of [-1, 1]) {
       const at = chain(body, move(k * 1.95, TOP + (1 - M4.job) * 9, 0));
       add(extra.clip, at);
-      add(extra.strap, chain(at, move(0, 0.22, 0), rotZ(k * 0.13)), tint.map((v) => v * 0.8));
+      add(extra.strap, chain(at, move(0, 0.22, 0), rotZ(k * 0.13)), tint.map((v) => v * (LIST && !wide() ? 0.06 : 0.8))); // dark behind the menu on a phone
     }
     if (M4.call > 0.01) {
       const at = chain(body, move(2.05, TOP - 0.1, -0.1), rotZ(-0.1));
