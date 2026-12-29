@@ -12,7 +12,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700&amp;family=Funnel+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
-<body>
+<body class="stage list">
+<canvas id="stage" aria-hidden="true"></canvas>
 <div class="wrap">
 
   <header>
@@ -25,48 +26,44 @@
   </header>
 
   <main>
-    <div class="panel top">
-      <h1>About me</h1>
-      <div class="story">
+    <section id="start" data-cart="name">
+      <div>
+        <h1>About me</h1>
         <p>I'm Sod-Erdene Byambatogtokh, a game developer from Ulaanbaatar, Mongolia.</p>
         <p>I've made games professionally since 2022: four years at Noodel Games building <em>Make me Float</em> in Unreal Engine, and now Unity mobile games at Black Candy. In my own time I build games in Godot and shipped <em>HexaPress</em> on Google Play.</p>
         <p>I like gameplay systems, online multiplayer and fast iteration. I work with AI coding agents every day: I own the design, architecture and tuning, and the agent helps me move faster.</p>
+      </div>
+    </section>
+
+    <section id="black-candy" data-cart="black-candy" data-state="job">
+      <div>
+        <h2>Developer, Black Candy</h2>
+        <p class="meta">2026 – now</p>
+        <p>Unity (C#) mobile games for iOS and Android. Building games from prototype to release and managing app store releases.</p>
+      </div>
+    </section>
+
+    <section id="noodel-games" data-cart="float" data-state="job">
+      <div>
+        <h2>Lead Developer, Noodel Games</h2>
+        <p class="meta">2022 – 2026</p>
+        <p><em>Make me Float</em>, a co-op platformer in Unreal Engine 4 and 5 (C++ and Blueprints). All gameplay, UI, networking and game design, plus the Steam page.</p>
+      </div>
+    </section>
+
+    <section id="tools" data-cart="engines" data-state="tools">
+      <div>
+        <h2>Engines</h2>
+        <p>Unreal Engine (C++, Blueprints), Unity (C#), Godot (GDScript, C#).</p>
+      </div>
+    </section>
+
+    <section id="languages" data-cart="languages" data-state="languages">
+      <div>
+        <h2>Languages</h2>
+        <p>Mongolian (native), English (professional), Japanese (basic).</p>
         <p>I'm open to remote work. For work, support or anything else, reach out via the <a href="contact.html">contact page</a>.</p>
       </div>
-    </div>
-
-    <section class="wide">
-      <h2>profile</h2>
-      <ul class="facts">
-        <li>
-          <span>2026 – now</span>
-          <div>
-            <h3>Developer, Black Candy</h3>
-            <p>Unity (C#) mobile games for iOS and Android. Building games from prototype to release and managing app store releases.</p>
-          </div>
-        </li>
-        <li>
-          <span>2022 – 2026</span>
-          <div>
-            <h3>Lead Developer, Noodel Games</h3>
-            <p><em>Make me Float</em>, a co-op platformer in Unreal Engine 4 and 5 (C++ and Blueprints). All gameplay, UI, networking and game design, plus the Steam page.</p>
-          </div>
-        </li>
-        <li>
-          <span>Tools</span>
-          <div>
-            <h3>Engines</h3>
-            <p>Unreal Engine (C++, Blueprints), Unity (C#), Godot (GDScript, C#).</p>
-          </div>
-        </li>
-        <li>
-          <span>Spoken</span>
-          <div>
-            <h3>Languages</h3>
-            <p>Mongolian (native), English (professional), Japanese (basic).</p>
-          </div>
-        </li>
-      </ul>
     </section>
   </main>
 
@@ -81,5 +78,6 @@
 
 </div>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/console.js"></script>
 </body>
 </html>

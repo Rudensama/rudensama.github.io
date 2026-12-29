@@ -12,7 +12,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700&amp;family=Funnel+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
-<body>
+<body class="stage list">
+<canvas id="stage" aria-hidden="true"></canvas>
 <div class="wrap">
 
   <header>
@@ -25,164 +26,153 @@
   </header>
 
   <main>
-    <div class="panel top">
-      <h1>Games &amp; apps</h1>
-      <p class="lead">Independent creations built with focus, care, and distinct play loops.</p>
-    </div>
-
-    <section class="wide">
-      <h2>released</h2>
-      <ul class="list">
-        <li>
-          <span class="ico hex" aria-hidden="true"><img src="assets/img/hexapress-icon.webp" alt="" width="44" height="44"></span>
-          <div>
-            <h3>HexaPress</h3>
-            <p class="meta">2026</p>
-            <p>A hexagonal block puzzle game for mobile devices. Clean interface, satisfying combos, and offline play. Built solo in Godot (C#), with ads and in-app purchases.</p>
-            <p class="links"><a href="https://play.google.com/store/apps/details?id=rudensama.game.hexapress" target="_blank" rel="noopener">Play Store</a></p>
-          </div>
-        </li>
-        <li>
-          <span class="ico mmf" aria-hidden="true"><img src="assets/img/make-me-float-icon.webp" alt="" width="44" height="44"></span>
-          <div>
-            <h3>Make me Float</h3>
-            <p class="meta">2024, demo out</p>
-            <p>A two-player co-op balloon platformer by Noodel Games. As lead developer I built all gameplay, UI and online networking in Unreal Engine 4 and 5, and led a small team of artists and a developer.</p>
-            <p class="links"><a href="https://store.steampowered.com/app/2165530/Make_me_Float/" target="_blank" rel="noopener">Steam</a></p>
-          </div>
-        </li>
-        <li>
-          <span class="ico tas" aria-hidden="true"><img src="assets/img/tas-app-icon.svg" alt="" width="44" height="44"></span>
-          <div>
-            <h3>TAS POS Desktop App</h3>
-            <p class="meta">Windows</p>
-            <p>A Windows point-of-sale terminal for Mongolian retail, handling checkout, inventory, staff access, and reports. End-to-end product development spanning design, frontend, and backend.</p>
-            <p class="links"><a href="https://tas.mn/download.html" target="_blank" rel="noopener">Download</a></p>
-          </div>
-        </li>
-        <li>
-          <span class="ico tas" aria-hidden="true"><img src="assets/img/tas-app-icon.svg" alt="" width="44" height="44"></span>
-          <div>
-            <h3>TAS Office</h3>
-            <p class="meta">Web</p>
-            <p>The web side of TAS POS. Owners manage staff, roles, registers, branches and reports from a computer or phone browser.</p>
-            <p class="links"><a href="https://office.tas.mn" target="_blank" rel="noopener">Open app</a></p>
-          </div>
-        </li>
-        <li>
-          <span class="ico tas" aria-hidden="true"><img src="assets/img/tas-app-icon.svg" alt="" width="44" height="44"></span>
-          <div>
-            <h3>TAS Marketing Website</h3>
-            <p class="meta">Web</p>
-            <p>The Mongolian-first public website for the TAS company and its POS product, with brand direction, visual design, and frontend development delivered as part of the complete product system.</p>
-            <p class="links"><a href="https://tas.mn" target="_blank" rel="noopener">Visit site</a></p>
-          </div>
-        </li>
-      </ul>
+    <section id="start" data-cart="name">
+      <div>
+        <h1>Games &amp; apps</h1>
+        <p class="lead">Independent creations built with focus, care, and distinct play loops.</p>
+      </div>
     </section>
 
-    <section class="wide">
-      <h2>in progress</h2>
-      <ul class="list">
-        <li>
-          <span class="ico clk" aria-hidden="true"><img src="assets/img/clock-repair-shop-icon.webp" alt="" width="44" height="44"></span>
-          <div>
-            <h3>Clock Repair Shop</h3>
-            <p class="meta">Godot</p>
-            <p>A cozy 3D game set in a small repair shop. Open up an old pocket watch, clean and oil its parts, and get it ticking again. Built in Godot.</p>
-          </div>
-        </li>
-        <li>
-          <span class="ico nom" aria-hidden="true"><img src="assets/img/mr-nomadic-logo.svg" alt="" width="44" height="44"></span>
-          <div>
-            <h3>Mr. Nomadic</h3>
-            <p class="meta">Web</p>
-            <p>A travel website for Korean travelers visiting Mongolia. Brand identity, design, and frontend development.</p>
-            <p class="links"><a href="https://rudensama.github.io/mrnomadic/" target="_blank" rel="noopener">Visit site</a></p>
-          </div>
-        </li>
-        <li>
-          <span class="ico tas" aria-hidden="true"><img src="assets/img/tas-app-icon.svg" alt="" width="44" height="44"></span>
-          <div>
-            <h3>TAS POS Mobile App</h3>
-            <p class="meta">Android &amp; iOS</p>
-            <p>A Mongolian-first companion app for TAS businesses, giving approved owners and staff secure access to reports and their workspace. Part of an end-to-end product system spanning design, frontend, and backend.</p>
-          </div>
-        </li>
-        <li>
-          <span class="ico tas" aria-hidden="true"><img src="assets/img/tas-app-icon.svg" alt="" width="44" height="44"></span>
-          <div>
-            <h3>TAS POS Admin Panel</h3>
-            <p class="meta">Web</p>
-            <p>A web control panel for managing TAS businesses, devices, plans, subscriptions, and platform operations. End-to-end design, frontend development, and backend integration.</p>
-          </div>
-        </li>
-      </ul>
+    <section id="hexa" data-cart="hexa" data-state="released">
+      <div>
+        <h2 class="group">released</h2>
+        <h3>HexaPress</h3>
+        <p class="meta">2026</p>
+        <p>A hexagonal block puzzle game for mobile devices. Clean interface, satisfying combos, and offline play. Built solo in Godot (C#), with ads and in-app purchases.</p>
+        <p class="links"><a href="https://play.google.com/store/apps/details?id=rudensama.game.hexapress" target="_blank" rel="noopener">Play Store</a></p>
+      </div>
     </section>
 
-    <section class="wide">
-      <h2>open source</h2>
-      <ul class="list">
-        <li>
-          <div>
-            <h3>Steam + LAN Multiplayer Template</h3>
-            <p class="meta">Godot</p>
-            <p>A ready-to-extend Godot 4.7 project with Steam lobbies and LAN play on one code path: lobby with ready-up, text chat, push-to-talk voice chat, host kick.</p>
-            <p class="links"><a href="https://github.com/Rudensama/steam-template" target="_blank" rel="noopener">GitHub</a></p>
-          </div>
-        </li>
-        <li>
-          <div>
-            <h3>Mobile Core Template</h3>
-            <p class="meta">Unity</p>
-            <p>A Unity 6 starter for 2D mobile puzzle games: singleton managers, a hex grid core and ScriptableObject piece data.</p>
-            <p class="links"><a href="https://github.com/Rudensama/mobile-core-template" target="_blank" rel="noopener">GitHub</a></p>
-          </div>
-        </li>
-        <li>
-          <div>
-            <h3>Bannerfall</h3>
-            <p class="meta">Godot</p>
-            <p>A mobile prototype for a turn-based lane-defense color-matching roguelite, built as a tuning harness for game feel.</p>
-            <p class="links"><a href="https://github.com/Rudensama/bannerfall" target="_blank" rel="noopener">GitHub</a></p>
-          </div>
-        </li>
-      </ul>
+    <section id="float" data-cart="float" data-state="released">
+      <div>
+        <h3>Make me Float</h3>
+        <p class="meta">2024, demo out</p>
+        <p>A two-player co-op balloon platformer by Noodel Games. As lead developer I built all gameplay, UI and online networking in Unreal Engine 4 and 5, and led a small team of artists and a developer.</p>
+        <p class="links"><a href="https://store.steampowered.com/app/2165530/Make_me_Float/" target="_blank" rel="noopener">Steam</a></p>
+      </div>
     </section>
 
-    <section class="wide">
-      <h2>cancelled</h2>
-      <ul class="list">
-        <li>
-          <div>
-            <h3>Last Line</h3>
-            <p class="meta">PC</p>
-            <p>A post-nuclear metro train defense roguelite in Godot 4.7. Hundreds of mutants, auto-firing turrets you roll and merge at stations, and a code structure built to grow into online co-op.</p>
-            <p class="links"><a href="https://github.com/Rudensama/last-line" target="_blank" rel="noopener">GitHub</a></p>
-          </div>
-        </li>
-        <li>
-          <div>
-            <h3>SubScrub</h3>
-            <p class="meta">PC</p>
-            <p>A co-op sci-fi submarine cleaning game for 3–8 players in Unreal Engine 5 (C++), built on Steam peer-to-peer networking.</p>
-          </div>
-        </li>
-        <li>
-          <div>
-            <h3>Chainfall Heroes</h3>
-            <p class="meta">Android</p>
-            <p>A roguelite squad battler where a match-3 board is your only input, chaining colors to power auto-fighting heroes.</p>
-          </div>
-        </li>
-        <li>
-          <div>
-            <h3>The Kana Post</h3>
-            <p class="meta">PC &amp; Mobile</p>
-            <p>A cozy, no-timer game about working the night shift at a mystical post office — sorting packages while quietly learning Japanese kana, vocabulary, and kanji.</p>
-          </div>
-        </li>
-      </ul>
+    <section id="tas" data-cart="tas" data-state="released">
+      <div>
+        <h3>TAS POS Desktop App</h3>
+        <p class="meta">Windows</p>
+        <p>A Windows point-of-sale terminal for Mongolian retail, handling checkout, inventory, staff access, and reports. End-to-end product development spanning design, frontend, and backend.</p>
+        <p class="links"><a href="https://tas.mn/download.html" target="_blank" rel="noopener">Download</a></p>
+      </div>
+    </section>
+
+    <section id="office" data-cart="office" data-state="released">
+      <div>
+        <h3>TAS Office</h3>
+        <p class="meta">Web</p>
+        <p>The web side of TAS POS. Owners manage staff, roles, registers, branches and reports from a computer or phone browser.</p>
+        <p class="links"><a href="https://office.tas.mn" target="_blank" rel="noopener">Open app</a></p>
+      </div>
+    </section>
+
+    <section id="tas-site" data-cart="tas-site" data-state="released">
+      <div>
+        <h3>TAS Marketing Website</h3>
+        <p class="meta">Web</p>
+        <p>The Mongolian-first public website for the TAS company and its POS product, with brand direction, visual design, and frontend development delivered as part of the complete product system.</p>
+        <p class="links"><a href="https://tas.mn" target="_blank" rel="noopener">Visit site</a></p>
+      </div>
+    </section>
+
+    <section id="clock" data-cart="clock" data-state="progress">
+      <div>
+        <h2 class="group">in progress</h2>
+        <h3>Clock Repair Shop</h3>
+        <p class="meta">Godot</p>
+        <p>A cozy 3D game set in a small repair shop. Open up an old pocket watch, clean and oil its parts, and get it ticking again. Built in Godot.</p>
+      </div>
+    </section>
+
+    <section id="nomadic" data-cart="nomadic" data-state="progress">
+      <div>
+        <h3>Mr. Nomadic</h3>
+        <p class="meta">Web</p>
+        <p>A travel website for Korean travelers visiting Mongolia. Brand identity, design, and frontend development.</p>
+        <p class="links"><a href="https://rudensama.github.io/mrnomadic/" target="_blank" rel="noopener">Visit site</a></p>
+      </div>
+    </section>
+
+    <section id="tas-mobile" data-cart="tas-mobile" data-state="progress">
+      <div>
+        <h3>TAS POS Mobile App</h3>
+        <p class="meta">Android &amp; iOS</p>
+        <p>A Mongolian-first companion app for TAS businesses, giving approved owners and staff secure access to reports and their workspace. Part of an end-to-end product system spanning design, frontend, and backend.</p>
+      </div>
+    </section>
+
+    <section id="tas-admin" data-cart="tas-admin" data-state="progress">
+      <div>
+        <h3>TAS POS Admin Panel</h3>
+        <p class="meta">Web</p>
+        <p>A web control panel for managing TAS businesses, devices, plans, subscriptions, and platform operations. End-to-end design, frontend development, and backend integration.</p>
+      </div>
+    </section>
+
+    <section id="steam" data-cart="steam" data-state="open">
+      <div>
+        <h2 class="group">open source</h2>
+        <h3>Steam + LAN Multiplayer Template</h3>
+        <p class="meta">Godot</p>
+        <p>A ready-to-extend Godot 4.7 project with Steam lobbies and LAN play on one code path: lobby with ready-up, text chat, push-to-talk voice chat, host kick.</p>
+        <p class="links"><a href="https://github.com/Rudensama/steam-template" target="_blank" rel="noopener">GitHub</a></p>
+      </div>
+    </section>
+
+    <section id="core" data-cart="core" data-state="open">
+      <div>
+        <h3>Mobile Core Template</h3>
+        <p class="meta">Unity</p>
+        <p>A Unity 6 starter for 2D mobile puzzle games: singleton managers, a hex grid core and ScriptableObject piece data.</p>
+        <p class="links"><a href="https://github.com/Rudensama/mobile-core-template" target="_blank" rel="noopener">GitHub</a></p>
+      </div>
+    </section>
+
+    <section id="bannerfall" data-cart="bannerfall" data-state="open">
+      <div>
+        <h3>Bannerfall</h3>
+        <p class="meta">Godot</p>
+        <p>A mobile prototype for a turn-based lane-defense color-matching roguelite, built as a tuning harness for game feel.</p>
+        <p class="links"><a href="https://github.com/Rudensama/bannerfall" target="_blank" rel="noopener">GitHub</a></p>
+      </div>
+    </section>
+
+    <section id="last-line" data-cart="last-line" data-state="cancelled">
+      <div>
+        <h2 class="group">cancelled</h2>
+        <h3>Last Line</h3>
+        <p class="meta">PC</p>
+        <p>A post-nuclear metro train defense roguelite in Godot 4.7. Hundreds of mutants, auto-firing turrets you roll and merge at stations, and a code structure built to grow into online co-op.</p>
+        <p class="links"><a href="https://github.com/Rudensama/last-line" target="_blank" rel="noopener">GitHub</a></p>
+      </div>
+    </section>
+
+    <section id="subscrub" data-cart="subscrub" data-state="cancelled">
+      <div>
+        <h3>SubScrub</h3>
+        <p class="meta">PC</p>
+        <p>A co-op sci-fi submarine cleaning game for 3–8 players in Unreal Engine 5 (C++), built on Steam peer-to-peer networking.</p>
+      </div>
+    </section>
+
+    <section id="chainfall" data-cart="chainfall" data-state="cancelled">
+      <div>
+        <h3>Chainfall Heroes</h3>
+        <p class="meta">Android</p>
+        <p>A roguelite squad battler where a match-3 board is your only input, chaining colors to power auto-fighting heroes.</p>
+      </div>
+    </section>
+
+    <section id="kana" data-cart="kana" data-state="cancelled">
+      <div>
+        <h3>The Kana Post</h3>
+        <p class="meta">PC &amp; Mobile</p>
+        <p>A cozy, no-timer game about working the night shift at a mystical post office — sorting packages while quietly learning Japanese kana, vocabulary, and kanji.</p>
+      </div>
     </section>
   </main>
 
@@ -197,5 +187,6 @@
 
 </div>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/console.js"></script>
 </body>
 </html>
