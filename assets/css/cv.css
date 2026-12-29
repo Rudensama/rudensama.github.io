@@ -1,0 +1,208 @@
+/* cv.html: the watch sits still behind the page, and the text scrolls over it */
+#watch {
+  display: none;
+}
+
+.cv main {
+  display: block;
+}
+
+.cv section {
+  padding: 28px clamp(8px,2vw,24px);
+  background: none;
+  border-radius: 0;
+}
+
+.cv h1 {
+  font-size: clamp(38px,5vw,60px);
+}
+
+.cv h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(32px,4.4vw,48px);
+  line-height: 1.1;
+  letter-spacing: -.03em;
+}
+
+.cv section>div {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  max-width: 34em;
+}
+
+.cv section>div>* {
+  margin: 0;
+}
+
+.cv section img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.cv em {
+  color: var(--ink);
+}
+
+.cv .meta {
+  margin-bottom: 6px;
+}
+
+.cv .hint {
+  color: var(--ink);
+}
+
+.cv #wind {
+  margin-top: 10px;
+  border: 0;
+  font: 600 18px/1 'Funnel Sans',sans-serif;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.cv #wind:active {
+  transform: translateY(2px);
+}
+
+@media screen {
+  .cv.on #watch {
+    display: block;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+
+  .cv.on #watch.part {
+    cursor: pointer;
+  }
+
+  .cv.on #watch.drag {
+    cursor: grabbing;
+  }
+
+  .cv.on .wrap {
+    position: relative;
+    pointer-events: none;
+  }
+
+  .cv.on .wrap :is(a,button,h1,h2,p,img) {
+    pointer-events: auto;
+  }
+
+  .cv.on section {
+    display: flex;
+    align-items: center;
+    min-height: 125vh;
+  }
+
+  .cv.on #start {
+    min-height: calc(100vh - 78px);
+    padding-bottom: 90px;
+  }
+
+  .cv.on #contact {
+    min-height: calc(100vh - 100px);
+  }
+
+  .cv.on section>div {
+    width: 40%;
+  }
+}
+
+@media screen and (max-width:760px) {
+  .cv.on section,
+  .cv.on #start,
+  .cv.on #contact {
+    align-items: flex-end;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 0 0 12px;
+  }
+
+  .cv.on #start {
+    min-height: calc(100svh - 77px);
+  }
+
+  .cv.on section:not(#start):not(#contact) {
+    min-height: 135svh;
+  }
+
+  .cv.on section>div {
+    width: 100%;
+    max-width: none;
+    padding: 22px 20px;
+    border-radius: 20px;
+    background: var(--panel);
+    gap: 10px;
+  }
+
+  /* the picture would cover the watch on a phone */
+  .cv.on section img {
+    display: none;
+  }
+
+  .cv h1 {
+    font-size: 34px;
+  }
+
+  .cv .lead {
+    font-size: 18px;
+  }
+}
+
+/* on paper it is a plain CV */
+@media print {
+  .cv header,
+  .cv footer,
+  .cv section img,
+  .cv .clock,
+  .cv .hint,
+  .cv button {
+    display: none!important;
+  }
+
+  html,
+  body.cv {
+    background: #fff;
+  }
+
+  body.cv,
+  body.cv * {
+    color: #000!important;
+  }
+
+  body.cv {
+    font-size: 11pt;
+  }
+
+  .cv section {
+    padding: 8pt 0;
+    break-inside: avoid;
+  }
+
+  .cv section>div {
+    gap: 2pt;
+    max-width: none;
+  }
+
+  .cv h1 {
+    font-size: 24pt;
+  }
+
+  .cv h2 {
+    font-size: 14pt;
+  }
+
+  .cv .lead {
+    font-size: 11pt;
+  }
+}

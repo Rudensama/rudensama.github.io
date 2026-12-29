@@ -655,8 +655,14 @@ h1+.meta {
   footer {
     padding-inline: 14px;
   }
+  header {
+    gap: 0 8px;
+  }
   nav {
     gap: 20px;
+  }
+  header nav {
+    gap: 12px;
   }
 }
 

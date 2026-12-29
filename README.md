@@ -8,12 +8,15 @@ Personal site for **rudensama** — solo developer making games and apps. Hosted
 index.html          Landing / home page
 about.html          About me
 work.html           Games & apps
+cv.html             CV, with a 3D watch that comes apart as you scroll
 contact.html        Contact & support
 privacy.html        Privacy Policy (link this from store listings)
 terms.html          Terms of Service (link this from store listings)
 copyright.html      Copyright / IP / DMCA notices
 assets/css/style.css
 assets/js/main.js   Email rendering + year stamp + home page details (name, clock, pictures)
+assets/css/cv.css   Styles for cv.html only (also how it prints)
+assets/js/cv.js     The 3D watch in cv.html, drawn with WebGL, no library
 assets/img/         Icons and project pictures
 ```
 
@@ -21,7 +24,7 @@ Plain static HTML + CSS + JS. No build step, no dependencies. GitHub Pages serve
 
 ## Editing the site
 
-Open any `.html` file in a text editor and edit the content inside `<main>`. Shared styles live in `assets/css/style.css`. The header, menu and footer are copied into all 7 pages, so change them in all 7. Fonts (Funnel Display and Funnel Sans) load from Google Fonts.
+Open any `.html` file in a text editor and edit the content inside `<main>`. Shared styles live in `assets/css/style.css`. The header, menu and footer are copied into all 8 pages, so change them in all 8. Fonts (Funnel Display and Funnel Sans) load from Google Fonts.
 
 ### Updating the contact email
 Edit `assets/js/main.js`:
@@ -36,7 +39,7 @@ The `<span data-year>` placeholders in every footer (and on the copyright page) 
 
 ### Adding a project
 1. Open `work.html` and copy one of the `<li>` blocks under released, in progress, open source or cancelled. Update the title, the small line under it, the text and the links.
-2. If it is a main project, copy one of the `<details>` blocks in `index.html` too.
+2. If it is a main project, copy one of the `<details>` blocks in `index.html` too. The facts in `cv.html` should match. Each `<section>` there goes with one part of the watch in `assets/js/cv.js`, in the same order.
 3. Put its icon (square) and picture in `assets/img/`. Each main project has a short class (`mmf`, `tas`, `hex`, `clk`, `nom`) that sets its colour at the top of `style.css`.
 
 ## Store listing links
