@@ -32,6 +32,9 @@
     hexa: () => load('assets/img/hexapress-icon.webp'),
     clock: () => load('assets/img/clock-repair-shop-icon.webp'),
     nomadic: () => load('assets/img/mr-nomadic-logo.svg'),
+    unreal: () => load('assets/img/unreal-logo.svg'),
+    unity: () => load('assets/img/unity-logo.svg'),
+    godot: () => load('assets/img/godot-logo.svg'),
   };
   const shots = {
     float: () => load('assets/img/make-me-float.webp'),
@@ -48,7 +51,7 @@
   const BRIGHT = [MMF, HEX, TAS, NOM, CLK];
 
   // img: picture on the label. shot: picture on the screen. text: words, when there is no picture.
-  // logo: the picture is a wide logo, shown whole. tag: small word on the label. note: small line on the screen. home: its place on the home page.
+  // logos: three square pictures. logo: the picture is a wide logo, shown whole. tag: small word on the label. note: small line on the screen. home: its place on the home page.
   const CARTS = {
     name: { color: HEX },
     'black-candy': { color: INK, img: 'candy', logo: true, back: '#231f20', home: 'black-candy' },
@@ -57,7 +60,7 @@
     hexa: { color: HEX, img: 'hexa', shot: 'hexa', back: '#f4ecd8', home: 'hexapress' },
     clock: { color: CLK, img: 'clock', shot: 'clock', home: 'clock-repair-shop' },
     nomadic: { color: NOM, img: 'nomadic', shot: 'nomadic', whole: true, back: '#1b2125', home: 'mr-nomadic' },
-    engines: { color: DIM, text: ['Unreal', 'Unity', 'Godot'], many: true, home: 'tools' },
+    engines: { color: DIM, text: ['Unreal', 'Unity', 'Godot'], logos: ['unreal', 'unity', 'godot'], back: '#f1f1f1', home: 'tools' },
     languages: { color: MMF, text: HELLO, one: true, many: true, home: 'languages' },
     play: { color: HEX, text: ['play'], game: true, home: 'contact' },
     office: { color: TAS, img: 'tas', tag: 'office', shot: 'office' },
@@ -93,6 +96,7 @@
   const fan = carts.length > 9 ? carts : [...homeCarts, ...carts.filter((c) => !c.home)];
   for (const c of new Set([...fan, ...steps])) {
     if (c.img) c.img = art[c.img] = typeof art[c.img] === 'function' ? art[c.img]() : art[c.img];
+    if (c.logos) c.logos = c.logos.map((k) => art[k]());
     if (c.shot && c.step !== undefined) c.shot = shots[c.shot]();
   }
   if (steps.includes(CARTS.play) && typeof art.float === 'function') art.float = art.float();
@@ -437,6 +441,14 @@
     }[states[i]] || [0, 0, 0, 0, 0, 0, 1];
   };
 
+  // The screen of each of the three small consoles: a logo and its name. The logos keep their own colours.
+  function engine(g, k) {
+    const c = CARTS.engines;
+    g.imageSmoothingQuality = 'high';
+    g.fillStyle = c.back; g.fillRect(0, 0, COLS, ROWS);
+    if (ready(c.logos[k])) g.drawImage(c.logos[k], (COLS - 25) / 2, 3, 25, 25);
+    lines(g, [c.text[k]], COLS / 2, 33.5, 8, 0, BG);
+  }
   const extra = {};
   if (has('released')) {
     extra.stand = piece(round(2.6, 0, 0.42, 0.08), KEY, { rough: 0.15 });
@@ -460,7 +472,7 @@
   }
   if (has('tools')) {
     extra.screens = [0, 2].map((k) => {
-      const c = CARTS.engines, tex = picture(COLS * UNIT, ROWS * UNIT, (g) => { g.scale(UNIT, UNIT); g.fillStyle = '#17181c'; g.fillRect(0, 0, COLS, ROWS); lines(g, [c.text[k]], COLS / 2, ROWS / 2, 14, 0, BRIGHT[k], 50); }).tex;
+      const tex = picture(COLS * UNIT, ROWS * UNIT, (g) => { g.scale(UNIT, UNIT); engine(g, k); }).tex;
       return piece(viewShape, BLACK, { rough: 0.03, lit: true, tex, box: viewBox });
     });
   }
@@ -490,7 +502,10 @@
     const label = picture(512, 512, (g, w, h) => {
       g.beginPath(); g.roundRect(0, 0, w, h, 44); g.clip();
       g.fillStyle = (c.img && c.back) || BG; g.fillRect(0, 0, w, h);
-      if (c.logo) logo(g, c.img, w, h, 0.82);
+      if (c.logos) {
+        g.fillStyle = c.back; g.fillRect(0, 0, w, h);
+        c.logos.forEach((m, k) => { if (ready(m)) g.drawImage(m, [156, 40, 272][k], [40, 262, 262][k], 200, 200); });
+      } else if (c.logo) logo(g, c.img, w, h, 0.82);
       else if (c.img && c.tag) {
         g.fillStyle = '#2c2358'; g.fillRect(0, 0, w, h);
         if (ready(c.img)) g.drawImage(c.img, 106, 40, 300, 300);
@@ -532,7 +547,7 @@
       g.font = `700 10px ${FONT}`; g.textAlign = 'left';
       const name = 'rudensama'; let x = (COLS - g.measureText(name).width) / 2;
       [...name].forEach((ch, k) => { g.fillStyle = BRIGHT[k % 4]; g.fillText(ch, x, 22); x += g.measureText(ch).width; });
-    } else if (states[current] === 'tools') lines(g, [c.text[1]], COLS / 2, ROWS / 2, 14, 0, BRIGHT[1], 50);
+    } else if (states[current] === 'tools') engine(g, 1);
     else if (c.one) lines(g, [c.text[word]], COLS / 2, ROWS / 2, word === 2 ? 9 : 12, 0, BRIGHT[word]);
     else {
       lines(g, c.text, COLS / 2, ROWS / 2 - (c.note ? 3.5 : 0), c.many ? 9 : 12, c.many ? 10 : 12, c.many ? BRIGHT : c.color, 50);
